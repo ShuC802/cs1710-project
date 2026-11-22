@@ -155,14 +155,14 @@
     $("h-pct-val").textContent = S.pct + "%";
     $("h-flag-title").textContent = `What each year's best model cost, and what matches it later · ${t.short}`;
     $("h-sc-title").textContent = `All models: price vs. score · ${t.short}`;
-    $("h-flag-hint").textContent = "Black dot: a year's best paid model. Open circle: the cheapest later model that matches it. Click a column to see it on the right.";
+    $("h-flag-hint").textContent = "Black dot: a year's best paid model. Open circle: the cheapest later model that matches it. Click a column to select a year, then scroll to locate its models in the market.";
     hookLine();
     flags.update({ task: S.task, pct: S.pct, selectedYear: S.year });
     const r = row();
     const focus = r && r.flag ? new Set([r.flag.id, ...r.later.map((m) => m.id)]) : null;
     sc.update({ pct: S.pct, tokens: 0, pass: () => true, focusIds: focus, selectedId: r && r.flag ? r.flag.id : null,
       region: r && r.flag ? { price: r.flag.price, score: (S.pct / 100) * r.flag[S.task] } : null });
-    $("h-sc-hint").textContent = r && r.flag ? `Ringed: ${r.flag.name}, best of ${S.year} (score ${r.flag[S.task]}, ${usd(r.flag.price)}). Box: the ${r.later.length} later models that are cheaper and score at least ${S.pct}% of it.` : "Each dot is a model: further right costs more, higher is better. Click a column on the left to pick a year.";
+    $("h-sc-hint").textContent = r && r.flag ? `Ringed: ${r.flag.name}, best of ${S.year} (score ${r.flag[S.task]}, ${usd(r.flag.price)}). Box: the ${r.later.length} later models that are cheaper and score at least ${S.pct}% of it.` : "Each dot is a model: further right costs more, higher is better. Choose a year in the comparison chart to highlight its models.";
     const c = C.coverage(S.task); $("h-cov").textContent = c.text + " " + C.defs(["score", "price", "year", "snap"], S.task);
   }
   render();
@@ -235,4 +235,196 @@
     });
   })();
   $("msg-cov").textContent = `Based on ${cov.n_general_paid} paid models with a general score (${cov.n_coding_paid} for coding, ${cov.n_math_paid} for math). ${cov.n_no_price} of ${cov.n_models} models have no price and ${cov.n_free} are free; neither group is counted in price ratios. Score = the Artificial Analysis Intelligence Index v4.0 (General), Coding Index or Math Index; higher is better. ${C.defs(["bill", "snap"])} Only 6 models score above 50, so the top end is thin. Prices are API prices at collection time; reasoning models often use more tokens, so real bills can be higher.`;
+})();
+
+
+/* One persistent model layer, scrubbed by the original three evidence paragraphs. */
+(function evidenceStory() {
+  const host = document.getElementById('insights'), stage = host.querySelector('.insight-cards');
+  const steps = [...host.querySelectorAll('.evidence-step')];
+  const cards = steps.map(step => document.getElementById(step.dataset.chart));
+  const desktop = matchMedia('(min-width:981px)'), reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  const overlay = d3.select(stage).append('svg').attr('class', 'evidence-overlay').attr('aria-hidden', 'true');
+  const status = document.createElement('p');
+  status.className = 'evidence-status'; stage.appendChild(status);
+  let frame = 0, active = -1, position = 0, target = 0, last = 0, layouts = [], dirty = true;
+  const clamp = v => Math.max(0, Math.min(1, v)), lerp = (a,b,t) => a+(b-a)*t;
+  function color(value) {
+    return value.startsWith('var(') ? getComputedStyle(host).getPropertyValue(value.slice(4,-1)).trim() : value;
+  }
+  function measure() {
+    const stageBox = stage.getBoundingClientRect();
+    layouts = ['A','B','C'].map(key => {
+      const layout = C.evidenceLayouts[key];
+      if (!layout) return new Map();
+      const matrix = layout.svg.getScreenCTM();
+      if (!matrix) return new Map();
+      return new Map(layout.points.map(p => [p.d.id, {
+        ...p, x: matrix.a*p.x + matrix.c*p.y + matrix.e-stageBox.left,
+        y: matrix.b*p.x + matrix.d*p.y + matrix.f-stageBox.top,
+        r:p.r*Math.hypot(matrix.a,matrix.b), color:color(p.color)
+      }]));
+    });
+    const ids = new Set(layouts.flatMap(map => [...map.keys()]));
+    overlay.selectAll('circle').data([...ids], id => id).join('circle');
+    dirty = false;
+  }
+  function render(value) {
+    const from = Math.min(1, Math.floor(value)), to = from+1;
+    // A short hold at each scene makes its evidence readable before the next morph.
+    const raw = value-from, t = d3.easeCubicInOut(clamp((raw-.12)/.76));
+    const index = t < .5 ? from : to;
+    cards.forEach((card,i) => {
+      card.style.opacity = String(i===from ? 1-t : i===to ? t : 0);
+      card.style.visibility = i===from || i===to ? 'visible' : 'hidden';
+      card.style.pointerEvents = i===index ? 'auto' : 'none';
+      card.inert = i!==index;
+      card.setAttribute('aria-hidden', String(i!==index));
+    });
+    if (index!==active) {
+      active=index;
+      steps.forEach((step,i) => step.classList.toggle('is-current',i===index));
+      host.querySelectorAll('.draft-index a').forEach((link,i) => {
+        link.classList.toggle('on',i===index);
+        if (i===index) link.setAttribute('aria-current','step'); else link.removeAttribute('aria-current');
+      });
+    }
+    const aMap=layouts[from], bMap=layouts[to];
+    overlay.selectAll('circle').each(function(id) {
+      const a=aMap.get(id), b=bMap.get(id), start=a||b, end=b||a;
+      if (!start) { this.setAttribute('opacity',0); return; }
+      this.setAttribute('cx',lerp(start.x,end.x,t));
+      this.setAttribute('cy',lerp(start.y,end.y,t));
+      this.setAttribute('r',lerp(start.r,end.r,t));
+      this.setAttribute('fill',d3.interpolateRgb(start.color,end.color)(t));
+      this.setAttribute('opacity',lerp(a ? a.opacity : 0,b ? b.opacity : 0,t));
+    });
+    status.textContent = index===0 ? `${layouts[0].size} paid models with a score and a 2024–2026 release year · color = year`
+      : index===1 ? `${layouts[1].size} paid models regrouped by score · blue = open weights · orange = proprietary`
+      : 'The General comparison: the top model and cheapest good-enough model become bill endpoints. Other tasks remain below.';
+  }
+  function tick(time) {
+    frame=0;
+    if (!desktop.matches) return;
+    if (dirty) measure();
+    const dt=Math.min(64,last ? time-last : 16); last=time;
+    position=reduced.matches ? Math.round(target) : lerp(position,target,1-Math.exp(-dt/75));
+    if (Math.abs(position-target)<.0005) position=target;
+    render(position);
+    if (position!==target) frame=requestAnimationFrame(tick); else last=0;
+  }
+  function schedule() {
+    if (!desktop.matches) return;
+    const anchor=innerHeight*.55;
+    const centers=steps.map(step => { const r=step.getBoundingClientRect(); return r.top+r.height*.45; });
+    target=0;
+    centers.slice(0,-1).forEach((y,i) => { if (anchor>=y) target=i+clamp((anchor-y)/(centers[i+1]-y)); });
+    if (reduced.matches) target=Math.round(target);
+    if (!frame) frame=requestAnimationFrame(tick);
+  }
+  function configure() {
+    host.classList.toggle('scroll-story',desktop.matches);
+    host.classList.toggle('model-morph',desktop.matches);
+    cards.forEach(card => { card.style.removeProperty('opacity'); card.style.removeProperty('visibility'); card.style.removeProperty('pointer-events'); card.inert=false; card.removeAttribute('aria-hidden'); card.classList.remove('rv'); });
+    dirty=true; active=-1; schedule();
+  }
+  host.querySelectorAll('.draft-index a').forEach((link,i) => {
+    link.onclick=event => {
+      event.preventDefault();
+      const el=desktop.matches ? steps[i] : cards[i];
+      const rect=el.getBoundingClientRect();
+      const top=desktop.matches ? scrollY+rect.top+rect.height*.45-innerHeight*.55 : scrollY+rect.top-80;
+      scrollTo({top,behavior:reduced.matches ? 'instant' : 'smooth'});
+    };
+  });
+  host.querySelectorAll('[data-take]').forEach(text => {
+    const source=document.getElementById(text.dataset.take);
+    const sync=() => { text.innerHTML=source.innerHTML; dirty=true; schedule(); };
+    new MutationObserver(sync).observe(source,{childList:true,subtree:true,characterData:true}); sync();
+  });
+  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('resize',() => {dirty=true; schedule();});
+  desktop.addEventListener('change',configure);
+  reduced.addEventListener('change',configure);
+  addEventListener('load',() => {dirty=true; schedule();});
+  // Chart controls can redraw their layouts; measure after their D3 transitions finish.
+  let redrawTimer;
+  function redraw() { dirty=true; schedule(); clearTimeout(redrawTimer); redrawTimer=setTimeout(() => {dirty=true; schedule();},1000); }
+  host.addEventListener('input',redraw); host.addEventListener('click',redraw);
+  configure();
+})();
+
+/* Hook: the named comparison models travel into the full market scatter. */
+(function hookStory() {
+  const host=document.getElementById('hook'), stage=host.querySelector('.vis');
+  const cards=[...host.querySelectorAll('.layoutB > .card')];
+  const beats=[...host.querySelectorAll('.hook-beat')];
+  const desktop=matchMedia('(min-width:981px)'), reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  const overlay=d3.select(stage).append('svg').attr('class','hook-overlay').attr('aria-hidden','true');
+  let frame=0, position=0, target=0, last=0, dirty=true, entries=[];
+  const clamp=v=>Math.max(0,Math.min(1,v)), mix=(a,b,t)=>a+(b-a)*t;
+  function capture(selector) {
+    const rect=stage.getBoundingClientRect();
+    return [...host.querySelectorAll(selector)].filter(n=>n.__data__?.id).map(node=>{
+      const matrix=node.getScreenCTM(), style=getComputedStyle(node);
+      const cx=+node.getAttribute('cx'), cy=+node.getAttribute('cy');
+      return {id:node.__data__.id,x:matrix.a*cx+matrix.c*cy+matrix.e-rect.left,
+        y:matrix.b*cx+matrix.d*cy+matrix.f-rect.top,r:+node.getAttribute('r')*Math.hypot(matrix.a,matrix.b),
+        color:style.fill==='none' ? getComputedStyle(host).getPropertyValue('--surface-0').trim() : style.fill,
+        stroke:style.stroke==='none' ? 'transparent' : style.stroke,alpha:node.hasAttribute('opacity') ? +node.getAttribute('opacity') : 1};
+    });
+  }
+  function measure() {
+    const source=capture('#h-flags circle'), dest=capture('#h-sc circle.dot');
+    const used=new Set(), byId=new Map(dest.map(p=>[p.id,p]));
+    entries=source.filter(a=>byId.has(a.id)).map((a,i)=>{
+      const duplicate=used.has(a.id); used.add(a.id);
+      return {key:'source-'+i,a,b:byId.get(a.id),duplicate};
+    });
+    dest.filter(b=>!used.has(b.id)).forEach(b=>entries.push({key:b.id,a:{...b,alpha:0},b,appearing:true}));
+    overlay.selectAll('circle').data(entries,d=>d.key).join('circle'); dirty=false;
+  }
+  function draw(time) {
+    frame=0; if(!desktop.matches)return;
+    if(dirty)measure();
+    const dt=Math.min(64,last ? time-last : 16);last=time;
+    position=reduced.matches ? Math.round(target) : mix(position,target,1-Math.exp(-dt/75));
+    if(Math.abs(position-target)<.0005)position=target;
+    const t=d3.easeCubicInOut(clamp((position-.1)/.8));
+    cards.forEach((card,i)=>{
+      card.style.opacity=String(i ? t : 1-t);
+      card.style.visibility=(i ? t>0 : t<1) ? 'visible' : 'hidden';
+      card.style.pointerEvents=(i ? t>=.5 : t<.5) ? 'auto' : 'none';
+      card.inert=(i ? t<.5 : t>=.5); card.setAttribute('aria-hidden',String(card.inert));
+    });
+    beats.forEach((beat,i)=>beat.classList.toggle('is-current',i===(t<.5 ? 0 : 1)));
+    const moving=t>0&&t<1;
+    host.classList.toggle('hook-moving',moving);
+    overlay.style('visibility',moving ? 'visible' : 'hidden');
+    overlay.selectAll('circle').attr('cx',d=>mix(d.a.x,d.b.x,t)).attr('cy',d=>mix(d.a.y,d.b.y,t))
+      .attr('r',d=>mix(d.a.r,d.b.r,t)).attr('fill',d=>d3.interpolateRgb(d.a.color,d.b.color)(t))
+      .attr('stroke',d=>d.a.stroke).attr('stroke-width',mix(2,0,t))
+      .attr('opacity',d=>d.duplicate ? d.a.alpha*(1-t) : d.appearing ? d.b.alpha*d3.easeCubicInOut(clamp((t-.2)/.8)) : mix(d.a.alpha,d.b.alpha,t));
+    if(position!==target)frame=requestAnimationFrame(draw);else last=0;
+  }
+  function schedule(){
+    if(!desktop.matches)return;
+    const centers=beats.map(beat=>{const r=beat.getBoundingClientRect();return r.top+r.height*.45;});
+    target=clamp((innerHeight*.55-centers[0])/(centers[1]-centers[0]));
+    if(reduced.matches)target=Math.round(target);
+    if(!frame)frame=requestAnimationFrame(draw);
+  }
+  function configure(){
+    host.classList.toggle('hook-story',desktop.matches);host.classList.remove('hook-moving');
+    cards.forEach(card=>{card.classList.remove('rv');card.style.removeProperty('opacity');card.style.removeProperty('visibility');card.style.removeProperty('pointer-events');card.inert=false;card.removeAttribute('aria-hidden');});
+    overlay.style('visibility','hidden');dirty=true;schedule();
+  }
+  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('resize',()=>{dirty=true;schedule();});
+  desktop.addEventListener('change',configure);reduced.addEventListener('change',configure);
+  host.addEventListener('input',()=>{dirty=true;schedule();});
+  host.addEventListener('click',()=>{dirty=true;schedule();});
+  addEventListener('taskchange',()=>{dirty=true;schedule();});
+  addEventListener('load',()=>{dirty=true;schedule();});
+  configure();
 })();

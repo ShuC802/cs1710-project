@@ -89,6 +89,10 @@
       lab.append("tspan").attr("x", cx).attr("dy", "1.25em").text(`${b.ms.length} model${b.ms.length === 1 ? "" : "s"}`);
     });
 
+    C.evidenceLayouts.B = { svg: svg.node(), task: S.task, points: bands.flatMap(b => b.ms.map(d => ({
+      d, x: m.l + x(b.i) + bw / 2 + ((hash(d.id) % 1000) / 1000 - .5) * bw * .78,
+      y: m.t + y(d.price), r: 3.6, color: d.open ? 'var(--open)' : 'var(--prop)', opacity: .8
+    }))) };
     PREV.dots = NEXT;
     C.describe(svg, `${t.label}: price per 1M tokens by ${t.index} score band. ` + $("i1-take").textContent);
     if (FOCUS.band != null) { const n = g.select(`.band-col[data-band="${FOCUS.band}"]`).node(); FOCUS.band = null; if (n) n.focus(); }
@@ -136,6 +140,7 @@
     const iw = W - m.l - m.r;
     const x = d3.scaleLinear().domain([0, d3.max(groups, (g) => C.bill(g.top, tok).total)]).range([0, iw]).nice();
     const root = svg.append("g").attr("transform", `translate(${m.l},${m.t})`);
+    const billPoints = [];
     root.append("g").attr("class", "grid").call(d3.axisBottom(x).ticks(5).tickSize(plotH).tickFormat(""));
     root.append("g").attr("class", "axis").attr("transform", `translate(0,${plotH})`).call(d3.axisBottom(x).ticks(5).tickFormat((v) => usd(v)).tickSizeOuter(0));
     root.append("text").attr("class", "title-lab").attr("x", iw / 2).attr("y", plotH + 38).attr("text-anchor", "middle").text(`monthly bill at ${C.fmtTok(tok)} tokens, API prices (USD) →`);
@@ -152,6 +157,7 @@
 
       [[g.top, bt, "var(--role-top)"], [g.cheap, bc, "var(--role-cheap)"]].forEach(([d, bill, col], ri) => {
         const y = y0 + headH + ri * rowH, w = x(bill), h = 20, y1 = (rowH - h) / 2;
+        if (gi === 0) billPoints.push({ d, x: m.l + w, y: m.t + y + rowH / 2, r: 5.5, color: col, opacity: 1 });
         const row = root.append("g").attr("class", "bill-row").attr("transform", `translate(0,${y})`)
           .on("mouseenter", (ev) => C.tip.show(d, ev, tok, g.task)).on("mousemove", (ev) => C.tip.move(ev)).on("mouseleave", () => C.tip.hide());
         C.focusable(row, `${t.label}, ${ri ? "cheapest good-enough model" : "top-scoring model"}: ${d.name}, score ${d[g.task]}, monthly bill ${usd(bill)}`, function () { C.tipFocus(this, d, tok, g.task); });
@@ -166,6 +172,7 @@
       });
     });
 
+    C.evidenceLayouts.C = { svg: svg.node(), task: 'general', points: billPoints };
     const pc = (r) => (r >= 0.1 ? Math.round(r * 100) : (r * 100).toFixed(1)) + "%";
     const shares = groups.filter((g) => g.cheap.id !== g.top.id).map((g) => `${C.taskOf(g.task).short} ${pc(C.bill(g.cheap, 1e8).total / C.bill(g.top, 1e8).total)}`);
     const gen = groups[0], byUse = C.USAGE.map((u) => `${u.label.toLowerCase()} ${usd(C.bill(gen.cheap, u.tokens).total)} against ${usd(C.bill(gen.top, u.tokens).total)}`);
@@ -269,7 +276,7 @@
     const NEXTD = {};
     have.forEach((p) => {
       const pd = PREV.dots[p.yr];
-      const dot = g.append("circle").attr("cx", px).attr("cy", pd != null ? pd : y(p.d.price)).attr("r", 5.5).attr("fill", STYLE[p.yr].col).attr("stroke", "var(--surface-1)").attr("stroke-width", 1.5)
+      const dot = g.append("circle").datum(p.d).attr("cx", px).attr("cy", pd != null ? pd : y(p.d.price)).attr("r", 5.5).attr("fill", STYLE[p.yr].col).attr("stroke", "var(--surface-1)").attr("stroke-width", 1.5)
         .on("mouseenter", (ev) => C.tip.show(p.d, ev, 0, task)).on("mousemove", (ev) => C.tip.move(ev)).on("mouseleave", () => C.tip.hide());
       C.focusable(dot, `${p.yr} release, cheapest paid model scoring at least ${thr.toFixed(1)}: ${p.d.name}, ${usd(p.d.price)} per 1M tokens`, function () { C.tipFocus(this, p.d, 0, task); });
       dot.transition().duration(D).ease(d3.easeCubicOut).attr("cx", x(thr)).attr("cy", y(p.d.price));
@@ -278,6 +285,11 @@
       g.append("text").attr("class", "halo").attr("x", x(thr) + (flip ? -9 : 9)).attr("y", y(p.d.price) - 9).attr("text-anchor", flip ? "end" : "start").style("fill", "var(--text-primary)").style("font-weight", 600).text(usd(p.d.price));
     });
 
+    const chosen = new Set(have.map(p => p.d.id));
+    C.evidenceLayouts.A = { svg: svg.node(), task, points: pool.map(d => ({
+      d, x: m.l + x(d[task]), y: m.t + y(d.price), r: chosen.has(d.id) ? 5.5 : 3.2,
+      color: STYLE[d.year].col, opacity: chosen.has(d.id) ? 1 : .35
+    })) };
     PREV.x = x(thr); PREV.dots = NEXTD; PREV.task = task;
     C.describe(svg, `${t.label}: cheapest paid model that reaches each score, one line per release year. ` + $("i3-take").textContent);
     const noYear = priced.filter((d) => !d.year).length;

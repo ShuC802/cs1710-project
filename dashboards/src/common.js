@@ -4,6 +4,7 @@
 (function () {
   const C = (window.C = {});
   C.models = DATA.models;
+  C.evidenceLayouts = {};
   C.byId = new Map(C.models.map((m) => [m.id, m]));
   C.N = DATA.n_models;
 
@@ -301,7 +302,7 @@
         if (r.paid && r.paid.length) {
           const c = r.cheapest, cy = y(c.price), k = f.price / c.price;
           col.append("line").attr("class", "stem").attr("x1", cx).attr("x2", cx).attr("y1", fy + 7).attr("y2", cy - 6);
-          col.append("circle").attr("cx", cx).attr("cy", cy).attr("r", 6).attr("class", "hollow " + (c.open ? "open" : "prop"));
+          col.append("circle").datum(c).attr("cx", cx).attr("cy", cy).attr("r", 6).attr("class", "hollow " + (c.open ? "open" : "prop"));
           col.append("text").attr("class", "mult halo").attr("x", cx + 24).attr("y", (fy + cy) / 2).attr("dy", "0.33em").text(`${k >= 10 ? k.toFixed(0) : k.toFixed(1)}× cheaper`);
           col.append("text").attr("class", "halo").attr("x", cx + 12).attr("y", cy + 14).text(C.fmtUSD(c.price));
           lab.append("tspan").attr("x", cx).attr("dy", "1.3em").style("fill", "var(--text-muted)").text(`${r.later.length} cheaper later model${r.later.length > 1 ? "s match" : " matches"}`);
@@ -311,7 +312,7 @@
           col.append("text").attr("class", "halo").attr("x", cx + 14).attr("y", fy).attr("dy", "0.33em").style("fill", "var(--text-muted)").text(last ? "latest year:" : "no cheaper");
           col.append("text").attr("class", "halo").attr("x", cx + 14).attr("y", fy).attr("dy", "1.6em").style("fill", "var(--text-muted)").text(last ? "no later models" : "match" + (r.free.length ? `; ${r.free.length} free` : ""));
         }
-        col.append("circle").attr("cx", cx).attr("cy", fy).attr("r", 7.5).attr("class", "big");
+        col.append("circle").datum(f).attr("cx", cx).attr("cy", fy).attr("r", 7.5).attr("class", "big");
       });
     };
     return { update: render };

@@ -27,7 +27,7 @@ nav.top a[aria-current] { color: var(--text-primary); text-decoration: underline
 #message .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 32px; margin: 0; }
 #message .stat .n { font-size: clamp(56px, 6.4vw, 96px); }
 /* entrance: hidden only when JS is running and motion is welcome */
-.js-rv .rv { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+.js-rv .rv { opacity: 0; transform: translateY(18px); transition: opacity .85s ease, transform .85s cubic-bezier(.22,1,.36,1); }
 .js-rv .rv.in { opacity: 1; transform: none; }
 @media (max-width: 980px) { .split { grid-template-columns: 1fr; gap: 24px; } .split > .txt { position: static; } }
 @media (max-width: 760px) { html nav.top { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; gap: 18px; scrollbar-width: none; } nav.top b { display: none; } }
@@ -151,12 +151,24 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
  <div class="txt">
   <p class="step">1 · Hook</p>
   <h2>The best model of 2024 and its later, cheaper matches</h2>
-  <p class="big" id="hook-line"></p>
   <div class="controls card">
     <div class="grp"><span class="lab">Task</span><div class="seg" id="h-task"></div></div>
     <label class="grow"><span class="lab">A later model counts as a match if it scores at least <b id="h-pct-val"></b> of that year's best score</span><input id="h-pct" type="range" min="50" max="100" step="1" value="100"></label>
   </div>
   <p class="explain"><strong>Filter</strong> · the task and match sliders remove models and recompute both charts.</p>
+  <div class="hook-beat" data-hook-beat="0">
+    <p class="step">Start with the comparison</p>
+    <h3>The same capability, for less.</h3>
+    <p class="big" id="hook-line"></p>
+    <p class="hook-cue">Scroll to follow these models into the whole market ↓</p>
+  </div>
+  <div class="hook-beat" data-hook-beat="1">
+    <p class="step">Pull back to the market</p>
+    <h3>Where do those models sit among the rest?</h3>
+    <p class="big">The comparison dots now move to their places among all scored, priced models. Price runs left to right; capability runs bottom to top. Blue means open weights, orange means proprietary.</p>
+    <p class="big">The ring keeps the selected year’s best model in view. Its cheaper later matches stay highlighted, so the original comparison remains visible inside the larger market.</p>
+    <p class="hook-cue">Next: test whether this price gap holds across the market ↓</p>
+  </div>
  </div>
  <div class="vis">
   <div class="layoutB">
@@ -164,7 +176,7 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
     <section class="card"><h2 id="h-sc-title"></h2><p class="hint" id="h-sc-hint"></p><div id="h-sc"></div>
       <div class="legend"><span><i style="background:var(--open)"></i>open weights</span><span><i style="background:var(--prop)"></i>proprietary</span><span><i class="ringi"></i>best model of the selected year</span><span>shaded box = later models that are cheaper and score at least the chosen share of the best model's score</span><span>left strip = free models</span></div>
       <p class="coverage" id="h-cov"></p>
-      <p class="explain link"><strong>Link</strong> · clicking a column in the left chart only highlights models here. Nothing is removed.</p></section>
+      <p class="explain link"><strong>Link</strong> · clicking a year in the comparison chart highlights its models here. Nothing is removed.</p></section>
   </div>
  </div>
  </div>
@@ -175,12 +187,30 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
  <div class="txt">
   <p class="step">2 · Rising insights</p>
   <h2>Is this one example, or the whole market?</h2>
-  <p class="big">The hook is one example. Three views test it across the whole market: <b>A</b> asks whether the cost of a score fell over time, <b>B</b> what each step up in score costs, and <b>C</b> what the top model costs next to the cheapest good-enough one in a monthly bill. The Main message sums them up.</p>
+  <p class="big">One cheaper match is a starting point. Follow the same market through time, score bands, and a monthly bill.</p>
   <ol class="draft-index">
-    <li><a href="#c1" data-f="c1"><span>A</span>Has the cost of a given score fallen over the release years?</a></li>
-    <li><a href="#c2" data-f="c2"><span>B</span>What does each step up in score cost?</a></li>
-    <li><a href="#c3" data-f="c3"><span>C</span>How much does the top model cost next to the cheapest good-enough one?</a></li>
+    <li><a href="#c1" data-f="c1"><span>A</span>Over time</a></li>
+    <li><a href="#c2" data-f="c2"><span>B</span>Score and price</a></li>
+    <li><a href="#c3" data-f="c3"><span>C</span>The monthly bill</a></li>
   </ol>
+  <div class="evidence-step" data-chart="c1">
+    <p class="step">A · From one example to the market</p>
+    <h3>Does the same score get cheaper?</h3>
+    <p>First, separate the market by release year. Each curve traces the cheapest model able to reach a given score. Compare the years at the same score, rather than comparing different levels of capability.</p>
+    <p class="evidence-take" data-take="i3-take"></p>
+  </div>
+  <div class="evidence-step" data-chart="c2">
+    <p class="step">B · Look inside the price gap</p>
+    <h3>Similar scores. Very different prices.</h3>
+    <p>Now regroup models by score band and color them by license. Each dot is a model; the median and middle half show how much prices vary even within a similar level of capability.</p>
+    <p class="evidence-take" data-take="i1-take"></p>
+  </div>
+  <div class="evidence-step" data-chart="c3">
+    <p class="step">C · Make the tradeoff tangible</p>
+    <h3>What does “good enough” save each month?</h3>
+    <p>Turn API prices into a monthly bill. Compare the highest-scoring model with the cheapest one above your chosen threshold, separately for each task. Change the usage to see the dollar gap grow.</p>
+    <p class="evidence-take" data-take="i2-take"></p>
+  </div>
  </div>
  <div class="vis insight-cards">
   <section class="card" id="c1"><span class="fig-n">A</span>
@@ -190,7 +220,7 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
     </div>
     <p class="point">A · Over time</p>
     <h2>Has the cost of a given score fallen over the release years?</h2>
-    <p class="hint">Each line: the cheapest paid model that reaches a score, by release year. A line that stops: no model from that year scored higher.</p>
+    <p class="hint">Each line: the cheapest paid model that reaches a score, by release year. A line that stops: no model from that year scored higher. On desktop, faint dots show the individual models behind the curves.</p>
     <p class="big" style="font-size:15px;margin:2px 0 8px" id="i3-take"></p>
     <div id="i3-chart"></div>
     <p class="coverage" id="i3-cov"></p>
@@ -239,6 +269,7 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
  </div>
  <div class="vis">
   <p class="hint" style="margin:0">What each view adds to this message:</p>
+  <div id="message-models" aria-label="General monthly bill comparison"></div>
   <ul class="points" id="msg-points"></ul>
   <div class="stats" id="stats"></div>
  </div>
@@ -279,6 +310,8 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
 <script>/*CPAGE*/</script>
 <script>/*STORY*/</script>
 <script>/*INSIGHTS*/</script>
+<script>/*TRANSITIONS*/</script>
+
 <script>
 (function(){
   const show = (k) => { for (const x of ["a","b","c"]) { document.getElementById("design-"+x).hidden = x!==k; document.getElementById("tab-"+x).setAttribute("aria-selected", x===k); } };

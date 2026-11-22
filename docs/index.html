@@ -167,6 +167,75 @@ svg [tabindex]:focus { outline: none; }
 svg [tabindex]:focus-visible .focus-ring, svg circle[tabindex]:focus-visible { stroke: var(--ring); stroke-width: 3px; }
 .bill-row:focus-visible .hit, .bill-row:focus .hit { stroke: var(--accent); stroke-width: 1.5; fill: var(--hl-bg); }
 
+/* The existing evidence becomes a scroll narrative, without adding sections. */
+.evidence-overlay { display:none; }
+.evidence-step { padding: 48px 0 72px; }
+.evidence-step h3 { font: 400 clamp(26px, 2.8vw, 38px)/1.12 var(--serif); margin: 12px 0 20px; }
+.evidence-step > p:not(.step) { font-size: 18px; line-height: 1.6; }
+.evidence-take { color: var(--text-secondary); }
+.evidence-take b { color: var(--text-primary); }
+@media(min-width:981px) {
+ #insights.scroll-story > .split > .txt { position: static; }
+ #insights.scroll-story .draft-index { position: sticky; top: 72px; background: var(--surface-0); z-index: 3; }
+ #insights.scroll-story .evidence-step { min-height: 90vh; box-sizing: border-box; display:flex; flex-direction:column; justify-content:center; opacity:.35; transition:opacity .5s ease; }
+ #insights.scroll-story .evidence-step.is-current { opacity:1; }
+ #insights.scroll-story .insight-cards { position: sticky; top: 80px; display:grid; gap:0; isolation:isolate; }
+ #insights.scroll-story .insight-cards > .card { grid-area:1/1; align-self:start; min-width:0; opacity:0; visibility:hidden; pointer-events:none; transform:none; transition:opacity .65s ease, transform .85s cubic-bezier(.22,1,.36,1), visibility .65s; box-shadow:none; }
+ #insights.scroll-story .insight-cards > .card.is-current { opacity:1; visibility:visible; pointer-events:auto; transform:none; z-index:1; }
+ #insights.scroll-story .insight-cards > .card.rv { opacity:0; }
+ #insights.scroll-story .insight-cards > .card.is-current.rv { opacity:1; }
+ .evidence-overlay { display:block; position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; overflow:visible; }
+}
+@media(prefers-reduced-motion:reduce) {
+ #insights.scroll-story .insight-cards > .card, #insights.scroll-story .evidence-step { transition:none; transform:none; }
+}
+
+.evidence-status { display:none; }
+@media(min-width:981px) {
+ #insights.scroll-story .split { grid-template-columns:minmax(0,4fr) minmax(0,8fr); gap:64px; }
+ #insights.scroll-story .draft-index { position:static; display:flex; gap:16px; border:0; margin-bottom:0; }
+ #insights.scroll-story .draft-index li { flex:1; }
+ #insights.scroll-story .draft-index a { display:block; border:0; padding:8px 0; font-size:13px; }
+ #insights.scroll-story .draft-index a span { display:block; margin-bottom:6px; }
+ #insights.scroll-story .evidence-step { min-height:95svh; opacity:.2; padding:64px 0; }
+ #insights.scroll-story .evidence-step.is-current { opacity:1; }
+ #insights.scroll-story .evidence-step h3 { font-size:clamp(32px,3.5vw,48px); letter-spacing:-.025em; }
+ #insights.scroll-story .insight-cards { top:76px; }
+ #insights.scroll-story .insight-cards > .card { background:transparent; border:0; border-radius:0; padding:12px 0; transition:none; }
+ #insights.scroll-story .insight-cards > .card > .big { display:none; }
+ #insights.scroll-story .insight-cards > .card > .fig-n { display:none; }
+ #insights.scroll-story .insight-cards > .card > .controls { min-height:72px; box-sizing:border-box; }
+ #insights.scroll-story .insight-cards > .card > .hint { min-height:36px; }
+ #insights.model-morph #i1-chart circle, #insights.model-morph #i3-chart circle { opacity:0 !important; }
+ .evidence-status { display:block; grid-column:1; grid-row:2; font-size:12px; line-height:1.5; color:var(--text-muted); margin:14px 0 0; }
+}
+
+.hook-beat { padding:32px 0; }
+.hook-beat h3 { font:400 clamp(30px,3.5vw,46px)/1.12 var(--serif); letter-spacing:-.02em; margin:12px 0 24px; }
+.hook-cue { font-size:14px; font-style:italic; color:var(--text-muted); }
+.hook-overlay { display:none; }
+@media(min-width:981px) {
+ #hook.hook-story > .split { grid-template-columns:minmax(0,4fr) minmax(0,8fr); gap:64px; }
+ #hook.hook-story > .split > .txt { position:static; }
+ #hook.hook-story .hook-beat { min-height:85svh; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; opacity:.25; transition:opacity .4s; }
+ #hook.hook-story .hook-beat.is-current { opacity:1; }
+ #hook.hook-story > .split > .vis { position:sticky; top:76px; isolation:isolate; }
+ #hook.hook-story .layoutB { display:grid; gap:0; }
+ #hook.hook-story .layoutB > .card { grid-area:1/1; align-self:start; min-width:0; background:transparent; border:0; padding:12px 0; opacity:0; visibility:hidden; transition:none; }
+ #hook.hook-story .layoutB > .card:first-child { opacity:1; visibility:visible; }
+ #hook.hook-story.hook-moving #h-flags circle, #hook.hook-story.hook-moving #h-sc .dot { opacity:0 !important; }
+ .hook-overlay { display:block; position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; z-index:2; }
+}
+@media(prefers-reduced-motion:reduce) { #hook.hook-story .hook-beat { transition:none; } }
+
+#message-models svg { width:100%; overflow:visible; }
+#message-models text { font:13px var(--sans); fill:var(--text-secondary); }
+.story-carry { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:4; overflow:hidden; }
+[data-story-carry], .story-carry-muted { opacity:0 !important; }
+.story-carry-caption { position:fixed; left:50%; bottom:20px; transform:translate(-50%,8px); max-width:650px; width:max-content; box-sizing:border-box; padding:10px 18px; background:var(--surface-0); color:var(--text-primary); font:italic 15px/1.5 var(--serif); border:1px solid var(--border); opacity:0; pointer-events:none; transition:opacity .25s,transform .25s; z-index:4; }
+.story-carry-caption.on { opacity:1; transform:translate(-50%,0); }
+@media(max-width:980px),(prefers-reduced-motion:reduce) { .story-carry,.story-carry-caption { display:none; } }
+
 html { scroll-behavior: smooth; scroll-padding-top: 60px; }
 .hero { min-height: calc(100vh - 52px); box-sizing: border-box; display: flex; flex-direction: column; }
 section.story { padding: 120px 0 40px; }
@@ -189,7 +258,7 @@ nav.top a[aria-current] { color: var(--text-primary); text-decoration: underline
 #message .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 32px; margin: 0; }
 #message .stat .n { font-size: clamp(56px, 6.4vw, 96px); }
 /* entrance: hidden only when JS is running and motion is welcome */
-.js-rv .rv { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+.js-rv .rv { opacity: 0; transform: translateY(18px); transition: opacity .85s ease, transform .85s cubic-bezier(.22,1,.36,1); }
 .js-rv .rv.in { opacity: 1; transform: none; }
 @media (max-width: 980px) { .split { grid-template-columns: 1fr; gap: 24px; } .split > .txt { position: static; } }
 @media (max-width: 760px) { html nav.top { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; gap: 18px; scrollbar-width: none; } nav.top b { display: none; } }
@@ -313,12 +382,24 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
  <div class="txt">
   <p class="step">1 · Hook</p>
   <h2>The best model of 2024 and its later, cheaper matches</h2>
-  <p class="big" id="hook-line"></p>
   <div class="controls card">
     <div class="grp"><span class="lab">Task</span><div class="seg" id="h-task"></div></div>
     <label class="grow"><span class="lab">A later model counts as a match if it scores at least <b id="h-pct-val"></b> of that year's best score</span><input id="h-pct" type="range" min="50" max="100" step="1" value="100"></label>
   </div>
   <p class="explain"><strong>Filter</strong> · the task and match sliders remove models and recompute both charts.</p>
+  <div class="hook-beat" data-hook-beat="0">
+    <p class="step">Start with the comparison</p>
+    <h3>The same capability, for less.</h3>
+    <p class="big" id="hook-line"></p>
+    <p class="hook-cue">Scroll to follow these models into the whole market ↓</p>
+  </div>
+  <div class="hook-beat" data-hook-beat="1">
+    <p class="step">Pull back to the market</p>
+    <h3>Where do those models sit among the rest?</h3>
+    <p class="big">The comparison dots now move to their places among all scored, priced models. Price runs left to right; capability runs bottom to top. Blue means open weights, orange means proprietary.</p>
+    <p class="big">The ring keeps the selected year’s best model in view. Its cheaper later matches stay highlighted, so the original comparison remains visible inside the larger market.</p>
+    <p class="hook-cue">Next: test whether this price gap holds across the market ↓</p>
+  </div>
  </div>
  <div class="vis">
   <div class="layoutB">
@@ -326,7 +407,7 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
     <section class="card"><h2 id="h-sc-title"></h2><p class="hint" id="h-sc-hint"></p><div id="h-sc"></div>
       <div class="legend"><span><i style="background:var(--open)"></i>open weights</span><span><i style="background:var(--prop)"></i>proprietary</span><span><i class="ringi"></i>best model of the selected year</span><span>shaded box = later models that are cheaper and score at least the chosen share of the best model's score</span><span>left strip = free models</span></div>
       <p class="coverage" id="h-cov"></p>
-      <p class="explain link"><strong>Link</strong> · clicking a column in the left chart only highlights models here. Nothing is removed.</p></section>
+      <p class="explain link"><strong>Link</strong> · clicking a year in the comparison chart highlights its models here. Nothing is removed.</p></section>
   </div>
  </div>
  </div>
@@ -337,12 +418,30 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
  <div class="txt">
   <p class="step">2 · Rising insights</p>
   <h2>Is this one example, or the whole market?</h2>
-  <p class="big">The hook is one example. Three views test it across the whole market: <b>A</b> asks whether the cost of a score fell over time, <b>B</b> what each step up in score costs, and <b>C</b> what the top model costs next to the cheapest good-enough one in a monthly bill. The Main message sums them up.</p>
+  <p class="big">One cheaper match is a starting point. Follow the same market through time, score bands, and a monthly bill.</p>
   <ol class="draft-index">
-    <li><a href="#c1" data-f="c1"><span>A</span>Has the cost of a given score fallen over the release years?</a></li>
-    <li><a href="#c2" data-f="c2"><span>B</span>What does each step up in score cost?</a></li>
-    <li><a href="#c3" data-f="c3"><span>C</span>How much does the top model cost next to the cheapest good-enough one?</a></li>
+    <li><a href="#c1" data-f="c1"><span>A</span>Over time</a></li>
+    <li><a href="#c2" data-f="c2"><span>B</span>Score and price</a></li>
+    <li><a href="#c3" data-f="c3"><span>C</span>The monthly bill</a></li>
   </ol>
+  <div class="evidence-step" data-chart="c1">
+    <p class="step">A · From one example to the market</p>
+    <h3>Does the same score get cheaper?</h3>
+    <p>First, separate the market by release year. Each curve traces the cheapest model able to reach a given score. Compare the years at the same score, rather than comparing different levels of capability.</p>
+    <p class="evidence-take" data-take="i3-take"></p>
+  </div>
+  <div class="evidence-step" data-chart="c2">
+    <p class="step">B · Look inside the price gap</p>
+    <h3>Similar scores. Very different prices.</h3>
+    <p>Now regroup models by score band and color them by license. Each dot is a model; the median and middle half show how much prices vary even within a similar level of capability.</p>
+    <p class="evidence-take" data-take="i1-take"></p>
+  </div>
+  <div class="evidence-step" data-chart="c3">
+    <p class="step">C · Make the tradeoff tangible</p>
+    <h3>What does “good enough” save each month?</h3>
+    <p>Turn API prices into a monthly bill. Compare the highest-scoring model with the cheapest one above your chosen threshold, separately for each task. Change the usage to see the dollar gap grow.</p>
+    <p class="evidence-take" data-take="i2-take"></p>
+  </div>
  </div>
  <div class="vis insight-cards">
   <section class="card" id="c1"><span class="fig-n">A</span>
@@ -352,7 +451,7 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
     </div>
     <p class="point">A · Over time</p>
     <h2>Has the cost of a given score fallen over the release years?</h2>
-    <p class="hint">Each line: the cheapest paid model that reaches a score, by release year. A line that stops: no model from that year scored higher.</p>
+    <p class="hint">Each line: the cheapest paid model that reaches a score, by release year. A line that stops: no model from that year scored higher. On desktop, faint dots show the individual models behind the curves.</p>
     <p class="big" style="font-size:15px;margin:2px 0 8px" id="i3-take"></p>
     <div id="i3-chart"></div>
     <p class="coverage" id="i3-cov"></p>
@@ -401,6 +500,7 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
  </div>
  <div class="vis">
   <p class="hint" style="margin:0">What each view adds to this message:</p>
+  <div id="message-models" aria-label="General monthly bill comparison"></div>
   <ul class="points" id="msg-points"></ul>
   <div class="stats" id="stats"></div>
  </div>
@@ -662,6 +762,7 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
 (function () {
   const C = (window.C = {});
   C.models = DATA.models;
+  C.evidenceLayouts = {};
   C.byId = new Map(C.models.map((m) => [m.id, m]));
   C.N = DATA.n_models;
 
@@ -959,7 +1060,7 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
         if (r.paid && r.paid.length) {
           const c = r.cheapest, cy = y(c.price), k = f.price / c.price;
           col.append("line").attr("class", "stem").attr("x1", cx).attr("x2", cx).attr("y1", fy + 7).attr("y2", cy - 6);
-          col.append("circle").attr("cx", cx).attr("cy", cy).attr("r", 6).attr("class", "hollow " + (c.open ? "open" : "prop"));
+          col.append("circle").datum(c).attr("cx", cx).attr("cy", cy).attr("r", 6).attr("class", "hollow " + (c.open ? "open" : "prop"));
           col.append("text").attr("class", "mult halo").attr("x", cx + 24).attr("y", (fy + cy) / 2).attr("dy", "0.33em").text(`${k >= 10 ? k.toFixed(0) : k.toFixed(1)}× cheaper`);
           col.append("text").attr("class", "halo").attr("x", cx + 12).attr("y", cy + 14).text(C.fmtUSD(c.price));
           lab.append("tspan").attr("x", cx).attr("dy", "1.3em").style("fill", "var(--text-muted)").text(`${r.later.length} cheaper later model${r.later.length > 1 ? "s match" : " matches"}`);
@@ -969,7 +1070,7 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
           col.append("text").attr("class", "halo").attr("x", cx + 14).attr("y", fy).attr("dy", "0.33em").style("fill", "var(--text-muted)").text(last ? "latest year:" : "no cheaper");
           col.append("text").attr("class", "halo").attr("x", cx + 14).attr("y", fy).attr("dy", "1.6em").style("fill", "var(--text-muted)").text(last ? "no later models" : "match" + (r.free.length ? `; ${r.free.length} free` : ""));
         }
-        col.append("circle").attr("cx", cx).attr("cy", fy).attr("r", 7.5).attr("class", "big");
+        col.append("circle").datum(f).attr("cx", cx).attr("cy", fy).attr("r", 7.5).attr("class", "big");
       });
     };
     return { update: render };
@@ -1490,14 +1591,14 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
     $("h-pct-val").textContent = S.pct + "%";
     $("h-flag-title").textContent = `What each year's best model cost, and what matches it later · ${t.short}`;
     $("h-sc-title").textContent = `All models: price vs. score · ${t.short}`;
-    $("h-flag-hint").textContent = "Black dot: a year's best paid model. Open circle: the cheapest later model that matches it. Click a column to see it on the right.";
+    $("h-flag-hint").textContent = "Black dot: a year's best paid model. Open circle: the cheapest later model that matches it. Click a column to select a year, then scroll to locate its models in the market.";
     hookLine();
     flags.update({ task: S.task, pct: S.pct, selectedYear: S.year });
     const r = row();
     const focus = r && r.flag ? new Set([r.flag.id, ...r.later.map((m) => m.id)]) : null;
     sc.update({ pct: S.pct, tokens: 0, pass: () => true, focusIds: focus, selectedId: r && r.flag ? r.flag.id : null,
       region: r && r.flag ? { price: r.flag.price, score: (S.pct / 100) * r.flag[S.task] } : null });
-    $("h-sc-hint").textContent = r && r.flag ? `Ringed: ${r.flag.name}, best of ${S.year} (score ${r.flag[S.task]}, ${usd(r.flag.price)}). Box: the ${r.later.length} later models that are cheaper and score at least ${S.pct}% of it.` : "Each dot is a model: further right costs more, higher is better. Click a column on the left to pick a year.";
+    $("h-sc-hint").textContent = r && r.flag ? `Ringed: ${r.flag.name}, best of ${S.year} (score ${r.flag[S.task]}, ${usd(r.flag.price)}). Box: the ${r.later.length} later models that are cheaper and score at least ${S.pct}% of it.` : "Each dot is a model: further right costs more, higher is better. Choose a year in the comparison chart to highlight its models.";
     const c = C.coverage(S.task); $("h-cov").textContent = c.text + " " + C.defs(["score", "price", "year", "snap"], S.task);
   }
   render();
@@ -1570,6 +1671,198 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
     });
   })();
   $("msg-cov").textContent = `Based on ${cov.n_general_paid} paid models with a general score (${cov.n_coding_paid} for coding, ${cov.n_math_paid} for math). ${cov.n_no_price} of ${cov.n_models} models have no price and ${cov.n_free} are free; neither group is counted in price ratios. Score = the Artificial Analysis Intelligence Index v4.0 (General), Coding Index or Math Index; higher is better. ${C.defs(["bill", "snap"])} Only 6 models score above 50, so the top end is thin. Prices are API prices at collection time; reasoning models often use more tokens, so real bills can be higher.`;
+})();
+
+
+/* One persistent model layer, scrubbed by the original three evidence paragraphs. */
+(function evidenceStory() {
+  const host = document.getElementById('insights'), stage = host.querySelector('.insight-cards');
+  const steps = [...host.querySelectorAll('.evidence-step')];
+  const cards = steps.map(step => document.getElementById(step.dataset.chart));
+  const desktop = matchMedia('(min-width:981px)'), reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  const overlay = d3.select(stage).append('svg').attr('class', 'evidence-overlay').attr('aria-hidden', 'true');
+  const status = document.createElement('p');
+  status.className = 'evidence-status'; stage.appendChild(status);
+  let frame = 0, active = -1, position = 0, target = 0, last = 0, layouts = [], dirty = true;
+  const clamp = v => Math.max(0, Math.min(1, v)), lerp = (a,b,t) => a+(b-a)*t;
+  function color(value) {
+    return value.startsWith('var(') ? getComputedStyle(host).getPropertyValue(value.slice(4,-1)).trim() : value;
+  }
+  function measure() {
+    const stageBox = stage.getBoundingClientRect();
+    layouts = ['A','B','C'].map(key => {
+      const layout = C.evidenceLayouts[key];
+      if (!layout) return new Map();
+      const matrix = layout.svg.getScreenCTM();
+      if (!matrix) return new Map();
+      return new Map(layout.points.map(p => [p.d.id, {
+        ...p, x: matrix.a*p.x + matrix.c*p.y + matrix.e-stageBox.left,
+        y: matrix.b*p.x + matrix.d*p.y + matrix.f-stageBox.top,
+        r:p.r*Math.hypot(matrix.a,matrix.b), color:color(p.color)
+      }]));
+    });
+    const ids = new Set(layouts.flatMap(map => [...map.keys()]));
+    overlay.selectAll('circle').data([...ids], id => id).join('circle');
+    dirty = false;
+  }
+  function render(value) {
+    const from = Math.min(1, Math.floor(value)), to = from+1;
+    // A short hold at each scene makes its evidence readable before the next morph.
+    const raw = value-from, t = d3.easeCubicInOut(clamp((raw-.12)/.76));
+    const index = t < .5 ? from : to;
+    cards.forEach((card,i) => {
+      card.style.opacity = String(i===from ? 1-t : i===to ? t : 0);
+      card.style.visibility = i===from || i===to ? 'visible' : 'hidden';
+      card.style.pointerEvents = i===index ? 'auto' : 'none';
+      card.inert = i!==index;
+      card.setAttribute('aria-hidden', String(i!==index));
+    });
+    if (index!==active) {
+      active=index;
+      steps.forEach((step,i) => step.classList.toggle('is-current',i===index));
+      host.querySelectorAll('.draft-index a').forEach((link,i) => {
+        link.classList.toggle('on',i===index);
+        if (i===index) link.setAttribute('aria-current','step'); else link.removeAttribute('aria-current');
+      });
+    }
+    const aMap=layouts[from], bMap=layouts[to];
+    overlay.selectAll('circle').each(function(id) {
+      const a=aMap.get(id), b=bMap.get(id), start=a||b, end=b||a;
+      if (!start) { this.setAttribute('opacity',0); return; }
+      this.setAttribute('cx',lerp(start.x,end.x,t));
+      this.setAttribute('cy',lerp(start.y,end.y,t));
+      this.setAttribute('r',lerp(start.r,end.r,t));
+      this.setAttribute('fill',d3.interpolateRgb(start.color,end.color)(t));
+      this.setAttribute('opacity',lerp(a ? a.opacity : 0,b ? b.opacity : 0,t));
+    });
+    status.textContent = index===0 ? `${layouts[0].size} paid models with a score and a 2024–2026 release year · color = year`
+      : index===1 ? `${layouts[1].size} paid models regrouped by score · blue = open weights · orange = proprietary`
+      : 'The General comparison: the top model and cheapest good-enough model become bill endpoints. Other tasks remain below.';
+  }
+  function tick(time) {
+    frame=0;
+    if (!desktop.matches) return;
+    if (dirty) measure();
+    const dt=Math.min(64,last ? time-last : 16); last=time;
+    position=reduced.matches ? Math.round(target) : lerp(position,target,1-Math.exp(-dt/75));
+    if (Math.abs(position-target)<.0005) position=target;
+    render(position);
+    if (position!==target) frame=requestAnimationFrame(tick); else last=0;
+  }
+  function schedule() {
+    if (!desktop.matches) return;
+    const anchor=innerHeight*.55;
+    const centers=steps.map(step => { const r=step.getBoundingClientRect(); return r.top+r.height*.45; });
+    target=0;
+    centers.slice(0,-1).forEach((y,i) => { if (anchor>=y) target=i+clamp((anchor-y)/(centers[i+1]-y)); });
+    if (reduced.matches) target=Math.round(target);
+    if (!frame) frame=requestAnimationFrame(tick);
+  }
+  function configure() {
+    host.classList.toggle('scroll-story',desktop.matches);
+    host.classList.toggle('model-morph',desktop.matches);
+    cards.forEach(card => { card.style.removeProperty('opacity'); card.style.removeProperty('visibility'); card.style.removeProperty('pointer-events'); card.inert=false; card.removeAttribute('aria-hidden'); card.classList.remove('rv'); });
+    dirty=true; active=-1; schedule();
+  }
+  host.querySelectorAll('.draft-index a').forEach((link,i) => {
+    link.onclick=event => {
+      event.preventDefault();
+      const el=desktop.matches ? steps[i] : cards[i];
+      const rect=el.getBoundingClientRect();
+      const top=desktop.matches ? scrollY+rect.top+rect.height*.45-innerHeight*.55 : scrollY+rect.top-80;
+      scrollTo({top,behavior:reduced.matches ? 'instant' : 'smooth'});
+    };
+  });
+  host.querySelectorAll('[data-take]').forEach(text => {
+    const source=document.getElementById(text.dataset.take);
+    const sync=() => { text.innerHTML=source.innerHTML; dirty=true; schedule(); };
+    new MutationObserver(sync).observe(source,{childList:true,subtree:true,characterData:true}); sync();
+  });
+  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('resize',() => {dirty=true; schedule();});
+  desktop.addEventListener('change',configure);
+  reduced.addEventListener('change',configure);
+  addEventListener('load',() => {dirty=true; schedule();});
+  // Chart controls can redraw their layouts; measure after their D3 transitions finish.
+  let redrawTimer;
+  function redraw() { dirty=true; schedule(); clearTimeout(redrawTimer); redrawTimer=setTimeout(() => {dirty=true; schedule();},1000); }
+  host.addEventListener('input',redraw); host.addEventListener('click',redraw);
+  configure();
+})();
+
+/* Hook: the named comparison models travel into the full market scatter. */
+(function hookStory() {
+  const host=document.getElementById('hook'), stage=host.querySelector('.vis');
+  const cards=[...host.querySelectorAll('.layoutB > .card')];
+  const beats=[...host.querySelectorAll('.hook-beat')];
+  const desktop=matchMedia('(min-width:981px)'), reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  const overlay=d3.select(stage).append('svg').attr('class','hook-overlay').attr('aria-hidden','true');
+  let frame=0, position=0, target=0, last=0, dirty=true, entries=[];
+  const clamp=v=>Math.max(0,Math.min(1,v)), mix=(a,b,t)=>a+(b-a)*t;
+  function capture(selector) {
+    const rect=stage.getBoundingClientRect();
+    return [...host.querySelectorAll(selector)].filter(n=>n.__data__?.id).map(node=>{
+      const matrix=node.getScreenCTM(), style=getComputedStyle(node);
+      const cx=+node.getAttribute('cx'), cy=+node.getAttribute('cy');
+      return {id:node.__data__.id,x:matrix.a*cx+matrix.c*cy+matrix.e-rect.left,
+        y:matrix.b*cx+matrix.d*cy+matrix.f-rect.top,r:+node.getAttribute('r')*Math.hypot(matrix.a,matrix.b),
+        color:style.fill==='none' ? getComputedStyle(host).getPropertyValue('--surface-0').trim() : style.fill,
+        stroke:style.stroke==='none' ? 'transparent' : style.stroke,alpha:node.hasAttribute('opacity') ? +node.getAttribute('opacity') : 1};
+    });
+  }
+  function measure() {
+    const source=capture('#h-flags circle'), dest=capture('#h-sc circle.dot');
+    const used=new Set(), byId=new Map(dest.map(p=>[p.id,p]));
+    entries=source.filter(a=>byId.has(a.id)).map((a,i)=>{
+      const duplicate=used.has(a.id); used.add(a.id);
+      return {key:'source-'+i,a,b:byId.get(a.id),duplicate};
+    });
+    dest.filter(b=>!used.has(b.id)).forEach(b=>entries.push({key:b.id,a:{...b,alpha:0},b,appearing:true}));
+    overlay.selectAll('circle').data(entries,d=>d.key).join('circle'); dirty=false;
+  }
+  function draw(time) {
+    frame=0; if(!desktop.matches)return;
+    if(dirty)measure();
+    const dt=Math.min(64,last ? time-last : 16);last=time;
+    position=reduced.matches ? Math.round(target) : mix(position,target,1-Math.exp(-dt/75));
+    if(Math.abs(position-target)<.0005)position=target;
+    const t=d3.easeCubicInOut(clamp((position-.1)/.8));
+    cards.forEach((card,i)=>{
+      card.style.opacity=String(i ? t : 1-t);
+      card.style.visibility=(i ? t>0 : t<1) ? 'visible' : 'hidden';
+      card.style.pointerEvents=(i ? t>=.5 : t<.5) ? 'auto' : 'none';
+      card.inert=(i ? t<.5 : t>=.5); card.setAttribute('aria-hidden',String(card.inert));
+    });
+    beats.forEach((beat,i)=>beat.classList.toggle('is-current',i===(t<.5 ? 0 : 1)));
+    const moving=t>0&&t<1;
+    host.classList.toggle('hook-moving',moving);
+    overlay.style('visibility',moving ? 'visible' : 'hidden');
+    overlay.selectAll('circle').attr('cx',d=>mix(d.a.x,d.b.x,t)).attr('cy',d=>mix(d.a.y,d.b.y,t))
+      .attr('r',d=>mix(d.a.r,d.b.r,t)).attr('fill',d=>d3.interpolateRgb(d.a.color,d.b.color)(t))
+      .attr('stroke',d=>d.a.stroke).attr('stroke-width',mix(2,0,t))
+      .attr('opacity',d=>d.duplicate ? d.a.alpha*(1-t) : d.appearing ? d.b.alpha*d3.easeCubicInOut(clamp((t-.2)/.8)) : mix(d.a.alpha,d.b.alpha,t));
+    if(position!==target)frame=requestAnimationFrame(draw);else last=0;
+  }
+  function schedule(){
+    if(!desktop.matches)return;
+    const centers=beats.map(beat=>{const r=beat.getBoundingClientRect();return r.top+r.height*.45;});
+    target=clamp((innerHeight*.55-centers[0])/(centers[1]-centers[0]));
+    if(reduced.matches)target=Math.round(target);
+    if(!frame)frame=requestAnimationFrame(draw);
+  }
+  function configure(){
+    host.classList.toggle('hook-story',desktop.matches);host.classList.remove('hook-moving');
+    cards.forEach(card=>{card.classList.remove('rv');card.style.removeProperty('opacity');card.style.removeProperty('visibility');card.style.removeProperty('pointer-events');card.inert=false;card.removeAttribute('aria-hidden');});
+    overlay.style('visibility','hidden');dirty=true;schedule();
+  }
+  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('resize',()=>{dirty=true;schedule();});
+  desktop.addEventListener('change',configure);reduced.addEventListener('change',configure);
+  host.addEventListener('input',()=>{dirty=true;schedule();});
+  host.addEventListener('click',()=>{dirty=true;schedule();});
+  addEventListener('taskchange',()=>{dirty=true;schedule();});
+  addEventListener('load',()=>{dirty=true;schedule();});
+  configure();
 })();
 </script>
 <script>/* Rising insight 1: price by score band. Dots = paid models, bar = median, shaded = middle half.
@@ -1663,6 +1956,10 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
       lab.append("tspan").attr("x", cx).attr("dy", "1.25em").text(`${b.ms.length} model${b.ms.length === 1 ? "" : "s"}`);
     });
 
+    C.evidenceLayouts.B = { svg: svg.node(), task: S.task, points: bands.flatMap(b => b.ms.map(d => ({
+      d, x: m.l + x(b.i) + bw / 2 + ((hash(d.id) % 1000) / 1000 - .5) * bw * .78,
+      y: m.t + y(d.price), r: 3.6, color: d.open ? 'var(--open)' : 'var(--prop)', opacity: .8
+    }))) };
     PREV.dots = NEXT;
     C.describe(svg, `${t.label}: price per 1M tokens by ${t.index} score band. ` + $("i1-take").textContent);
     if (FOCUS.band != null) { const n = g.select(`.band-col[data-band="${FOCUS.band}"]`).node(); FOCUS.band = null; if (n) n.focus(); }
@@ -1710,6 +2007,7 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
     const iw = W - m.l - m.r;
     const x = d3.scaleLinear().domain([0, d3.max(groups, (g) => C.bill(g.top, tok).total)]).range([0, iw]).nice();
     const root = svg.append("g").attr("transform", `translate(${m.l},${m.t})`);
+    const billPoints = [];
     root.append("g").attr("class", "grid").call(d3.axisBottom(x).ticks(5).tickSize(plotH).tickFormat(""));
     root.append("g").attr("class", "axis").attr("transform", `translate(0,${plotH})`).call(d3.axisBottom(x).ticks(5).tickFormat((v) => usd(v)).tickSizeOuter(0));
     root.append("text").attr("class", "title-lab").attr("x", iw / 2).attr("y", plotH + 38).attr("text-anchor", "middle").text(`monthly bill at ${C.fmtTok(tok)} tokens, API prices (USD) →`);
@@ -1726,6 +2024,7 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
 
       [[g.top, bt, "var(--role-top)"], [g.cheap, bc, "var(--role-cheap)"]].forEach(([d, bill, col], ri) => {
         const y = y0 + headH + ri * rowH, w = x(bill), h = 20, y1 = (rowH - h) / 2;
+        if (gi === 0) billPoints.push({ d, x: m.l + w, y: m.t + y + rowH / 2, r: 5.5, color: col, opacity: 1 });
         const row = root.append("g").attr("class", "bill-row").attr("transform", `translate(0,${y})`)
           .on("mouseenter", (ev) => C.tip.show(d, ev, tok, g.task)).on("mousemove", (ev) => C.tip.move(ev)).on("mouseleave", () => C.tip.hide());
         C.focusable(row, `${t.label}, ${ri ? "cheapest good-enough model" : "top-scoring model"}: ${d.name}, score ${d[g.task]}, monthly bill ${usd(bill)}`, function () { C.tipFocus(this, d, tok, g.task); });
@@ -1740,6 +2039,7 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
       });
     });
 
+    C.evidenceLayouts.C = { svg: svg.node(), task: 'general', points: billPoints };
     const pc = (r) => (r >= 0.1 ? Math.round(r * 100) : (r * 100).toFixed(1)) + "%";
     const shares = groups.filter((g) => g.cheap.id !== g.top.id).map((g) => `${C.taskOf(g.task).short} ${pc(C.bill(g.cheap, 1e8).total / C.bill(g.top, 1e8).total)}`);
     const gen = groups[0], byUse = C.USAGE.map((u) => `${u.label.toLowerCase()} ${usd(C.bill(gen.cheap, u.tokens).total)} against ${usd(C.bill(gen.top, u.tokens).total)}`);
@@ -1843,7 +2143,7 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
     const NEXTD = {};
     have.forEach((p) => {
       const pd = PREV.dots[p.yr];
-      const dot = g.append("circle").attr("cx", px).attr("cy", pd != null ? pd : y(p.d.price)).attr("r", 5.5).attr("fill", STYLE[p.yr].col).attr("stroke", "var(--surface-1)").attr("stroke-width", 1.5)
+      const dot = g.append("circle").datum(p.d).attr("cx", px).attr("cy", pd != null ? pd : y(p.d.price)).attr("r", 5.5).attr("fill", STYLE[p.yr].col).attr("stroke", "var(--surface-1)").attr("stroke-width", 1.5)
         .on("mouseenter", (ev) => C.tip.show(p.d, ev, 0, task)).on("mousemove", (ev) => C.tip.move(ev)).on("mouseleave", () => C.tip.hide());
       C.focusable(dot, `${p.yr} release, cheapest paid model scoring at least ${thr.toFixed(1)}: ${p.d.name}, ${usd(p.d.price)} per 1M tokens`, function () { C.tipFocus(this, p.d, 0, task); });
       dot.transition().duration(D).ease(d3.easeCubicOut).attr("cx", x(thr)).attr("cy", y(p.d.price));
@@ -1852,6 +2152,11 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
       g.append("text").attr("class", "halo").attr("x", x(thr) + (flip ? -9 : 9)).attr("y", y(p.d.price) - 9).attr("text-anchor", flip ? "end" : "start").style("fill", "var(--text-primary)").style("font-weight", 600).text(usd(p.d.price));
     });
 
+    const chosen = new Set(have.map(p => p.d.id));
+    C.evidenceLayouts.A = { svg: svg.node(), task, points: pool.map(d => ({
+      d, x: m.l + x(d[task]), y: m.t + y(d.price), r: chosen.has(d.id) ? 5.5 : 3.2,
+      color: STYLE[d.year].col, opacity: chosen.has(d.id) ? 1 : .35
+    })) };
     PREV.x = x(thr); PREV.dots = NEXTD; PREV.task = task;
     C.describe(svg, `${t.label}: cheapest paid model that reaches each score, one line per release year. ` + $("i3-take").textContent);
     const noYear = priced.filter((d) => !d.year).length;
@@ -1860,6 +2165,123 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
   draw();
 })();
 </script>
+<script>/* Object constancy at the boundaries of the existing story sections. */
+(function storyContinuity() {
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)'), desktop=matchMedia('(min-width:981px)');
+  const clamp=v=>Math.max(0,Math.min(1,v)), mix=(a,b,t)=>a+(b-a)*t;
+  const css=value=>value?.startsWith('var(') ? getComputedStyle(document.documentElement).getPropertyValue(value.slice(4,-1)).trim() : value;
+  const general=C.models.filter(d=>d.general!=null && d.price>0);
+  const top=d3.least(general,d=>-d.general), cheap=d3.least(general.filter(d=>d.general>=C.thr('general',80)),d=>d.price);
+  // Reuse the conclusion's existing comparison as the landing place for the bill dots.
+  const summary=d3.select('#message-models').append('svg').attr('viewBox','0 0 640 172').attr('role','img');
+  C.describe(summary,'General monthly bills at 100M tokens, 80% of best score: '+top.name+' '+C.fmtUSD(C.bill(top,1e8).total)+'; '+cheap.name+' '+C.fmtUSD(C.bill(cheap,1e8).total)+'.');
+  const x=d3.scaleLinear().domain([0,C.bill(top,1e8).total]).range([20,590]);
+  [top,cheap].forEach((d,i)=>{
+    const g=summary.append('g'), y=50+i*72, fill=i ? 'var(--role-cheap)' : 'var(--role-top)';
+    g.append('text').attr('x',20).attr('y',y-22).text(`${i ? 'Cheapest good enough' : 'Top score'} · ${d.name}`);
+    g.append('line').attr('x1',20).attr('x2',x(C.bill(d,1e8).total)).attr('y1',y).attr('y2',y).attr('stroke',fill).attr('stroke-width',3);
+    const dot=g.append('circle').datum(d).attr('cx',x(C.bill(d,1e8).total)).attr('cy',y).attr('r',6).attr('fill',fill);
+    dot.append('title').text(`${d.name}: ${C.fmtUSD(C.bill(d,1e8).total)} / month`);
+    g.append('text').attr('x',x(C.bill(d,1e8).total)).attr('y',y+24).attr('text-anchor',i ? 'start' : 'end').text(C.fmtUSD(C.bill(d,1e8).total)+' / month');
+  });
+  const svg=d3.select(document.body).append('svg').attr('class','story-carry').attr('aria-hidden','true');
+  const caption=document.createElement('div');caption.className='story-carry-caption';caption.setAttribute('aria-hidden','true');document.body.appendChild(caption);
+  function screenPoint(svg,x,y) {
+    const matrix=svg.getScreenCTM();
+    return matrix ? {x:matrix.a*x+matrix.c*y+matrix.e,y:matrix.b*x+matrix.d*y+matrix.f,scale:Math.hypot(matrix.a,matrix.b)} : null;
+  }
+  function marks(selector,line=false) {
+    return [...document.querySelectorAll(selector)].flatMap(node=>{
+      const d=node.__data__?.m || node.__data__;
+      if(!d?.id)return [];
+      const p=screenPoint(node,+node.getAttribute(line ? 'x2' : 'cx'),+node.getAttribute(line ? 'y2' : 'cy'));
+      if(!p)return [];
+      const style=getComputedStyle(node);
+      const tail=line ? screenPoint(node,+node.getAttribute('x1'),+node.getAttribute('y1')) : p;
+      return [{id:d.id,node,...p,r:line ? 2 : +node.getAttribute('r')*p.scale,color:line ? style.stroke : style.fill==='none' ? style.stroke : style.fill,
+        tail:line ? tail.y : p.y,hollow:!line && style.fill==='none',alpha:node.hasAttribute('opacity') ? +node.getAttribute('opacity') : .85}];
+    });
+  }
+  function heroPoints() {
+    // Lines provide fallback endpoint coordinates only; they are never carried or hidden.
+    const points=new Map(marks('#hero-bg .h-strokes line',true).map(mark=>[mark.id,{...mark,node:null,tail:mark.y}]));
+    marks('#hero-bg .h-note circle').forEach(mark=>points.set(mark.id,mark));
+    return [...points.values()];
+  }
+  function evidence(key) {
+    const layout=C.evidenceLayouts[key];
+    return layout ? layout.points.flatMap(mark=>{
+      const p=screenPoint(layout.svg,mark.x,mark.y);
+      return p ? [{id:mark.d.id,...p,r:mark.r*p.scale,color:css(mark.color),tail:p.y,alpha:mark.opacity}] : [];
+    }) : [];
+  }
+  const bridges=[
+    {from:'#hero-bg',to:'#h-flags svg',selective:true,source:heroPoints,dest:()=>marks('#h-flags circle'),label:'From the market’s price drop to the models behind it.'},
+    {from:'#h-sc svg',to:'#i3-chart svg',source:()=>marks('#h-sc circle.dot'),dest:()=>evidence('A'),mute:document.querySelector('#insights .evidence-overlay'),label:'The same models, regrouped by release year. Is the cheaper match a market-wide pattern?'},
+    {from:'#i2-chart svg',to:'#message-models svg',source:()=>evidence('C'),dest:()=>marks('#message-models circle'),label:'Bring the comparison together: near-top capability at a smaller monthly bill.'},
+    {from:'#message-models svg',to:'#a-sc-general svg',source:()=>marks('#message-models circle'),dest:()=>marks('#a-sc-general circle.dot'),label:'Keep these models in view. Now change the task, threshold, and usage for yourself.'}
+  ];
+  let frame=0, suppressed=[], muted=[];
+  function clear(){
+    suppressed.forEach(node=>node.removeAttribute('data-story-carry'));suppressed=[];
+    muted.forEach(node=>node.classList.remove('story-carry-muted'));muted=[];
+  }
+  function update(){
+    frame=0;clear();
+    if(!desktop.matches || reduced.matches){svg.selectAll('*').remove();caption.classList.remove('on');return;}
+    let selected=null;
+    bridges.forEach(bridge=>{
+      const source=document.querySelector(bridge.from), dest=document.querySelector(bridge.to);
+      if(!source || !dest || !dest.getClientRects().length)return;
+      const sr=source.getBoundingClientRect(), dr=dest.getBoundingClientRect();
+      const center=sr.top+sr.height*.5;
+      // Retain the last readable on-screen positions as the paragraph scrolls away.
+      if(sr.width && center>innerHeight*.28 && center<innerHeight*.8)bridge.cache=bridge.source();
+      const progress=clamp((innerHeight*.97-dr.top)/(innerHeight*.59));
+      if(progress>0 && progress<1 && bridge.cache?.length) selected={bridge,progress};
+    });
+    if(!selected){svg.selectAll('*').remove();caption.classList.remove('on');return;}
+    const {bridge,progress}=selected;
+    const t=d3.easeCubicInOut(progress), dest=bridge.dest();
+    const source=new Map(bridge.cache.map(mark=>[mark.id,mark]));
+    const targets=new Map(dest.map(mark=>[mark.id,mark]));
+    const landing=bridge.selective ? dest.filter(b=>source.has(b.id)) : dest;
+    const entries=landing.map((b,i)=>({key:b.id+'-'+i,id:b.id,a:source.get(b.id)||{...b,alpha:0},b}));
+    if(!bridge.selective)source.forEach((a,id)=>{if(!targets.has(id))entries.push({key:'exit-'+id,id,a,b:{...a,alpha:0}});});
+    const carriedIds=new Set(entries.map(entry=>entry.id));
+    const nativeMarks=bridge.selective
+      ? marks('#hero-bg .h-note circle').concat(landing).filter(mark=>carriedIds.has(mark.id))
+      : bridge.source().concat(dest);
+    nativeMarks.forEach(mark=>{if(mark.node){mark.node.setAttribute('data-story-carry','');suppressed.push(mark.node);}});
+    if(bridge.mute){bridge.mute.classList.add('story-carry-muted');muted.push(bridge.mute);}
+    // A source endpoint may stand for more than one yearly comparison. It splits into its target roles.
+    const moving=svg.selectAll('g').data(entries,d=>d.key).join(enter=>{
+      const g=enter.append('g');g.append('line');g.append('circle');return g;
+    });
+    const travel=bridge.selective ? d3.easeCubicInOut(clamp((progress-.18)/.82)) : t;
+    // First call attention to just the next view's models, then settle into its mark size.
+    const pulse=bridge.selective ? Math.sin(Math.PI*progress)*8 : 0;
+    moving.attr('opacity',d=>mix(d.a.alpha,d.b.alpha,travel));
+    moving.select('circle').attr('cx',d=>mix(d.a.x,d.b.x,travel)).attr('cy',d=>mix(d.a.y,d.b.y,travel))
+      .attr('r',d=>mix(d.a.r,d.b.r,travel)+pulse).attr('fill',d=>d3.interpolateRgb(d.a.color,d.b.color)(travel))
+      .attr('fill-opacity',d=>bridge.selective && d.b.hollow ? 1-travel : 1)
+      .attr('stroke',d=>bridge.selective && d.b.hollow ? d.b.color : 'none')
+      .attr('stroke-width',bridge.selective ? travel*2 : 0);
+    moving.select('line').style('display',bridge.selective ? 'none' : null)
+      .attr('x1',d=>mix(d.a.x,d.b.x,t)).attr('x2',d=>mix(d.a.x,d.b.x,t))
+      .attr('y1',d=>mix(d.a.tail,d.b.y,t)).attr('y2',d=>mix(d.a.y,d.b.y,t))
+      .attr('stroke',d=>d3.interpolateRgb(d.a.color,d.b.color)(t)).attr('stroke-width',mix(1.4,0,t));
+    caption.textContent=bridge.label;caption.classList.add('on');
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(update);}
+  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);
+  addEventListener('load',schedule);desktop.addEventListener('change',schedule);reduced.addEventListener('change',schedule);
+  document.querySelector('main').addEventListener('input',()=>{bridges.forEach(b=>delete b.cache);schedule();});
+  document.querySelector('main').addEventListener('click',()=>{bridges.forEach(b=>delete b.cache);schedule();});
+  schedule();
+})();
+</script>
+
 <script>
 (function(){
   const show = (k) => { for (const x of ["a","b","c"]) { document.getElementById("design-"+x).hidden = x!==k; document.getElementById("tab-"+x).setAttribute("aria-selected", x===k); } };
