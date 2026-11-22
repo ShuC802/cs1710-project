@@ -37,7 +37,9 @@
       lastW = w; lastH = h;
       svg.selectAll("*").remove();
       const narrow = w < 760, pad = Math.max(16, w / 2 - 604);
-      const L = pad, R = pad + (narrow ? 0 : 44), base = hero.querySelector(".hero-foot").offsetTop - 44, top = h * (narrow ? 0.34 : 0.26);
+      const L = pad, R = pad + (narrow ? 0 : 44), base = hero.querySelector(".hero-foot").offsetTop - 44, headEl = hero.querySelector(".hero-head"),
+        // the poster starts below the (large) title block, so the title never covers a labelled model
+        top = narrow ? h * 0.34 : Math.max(h * 0.26, headEl.offsetTop + headEl.offsetHeight + 64);
       const x = d3.scaleLinear([C.COHORTS[0], C.COHORTS[C.COHORTS.length - 1] + 1], [L, w - R]);
       const y = d3.scaleLog(d3.extent(pts, (m) => m.price), [base, top]).nice();
       const defs = svg.append("defs");
@@ -234,6 +236,23 @@
       a.onclick = (ev) => { ev.preventDefault(); f.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); };
     });
   })();
+  // Pudding-style framing: a second-person hook, a plain-language score scale, and a methods Q&A with worked examples.
+  // Every number below is read from STATS or the model rows; nothing is typed by hand.
+  (function puddingNotes() {
+    const mb = (v) => "$" + v.toFixed(2), mil = (n) => (n / 1e6).toLocaleString("en-US") + "M";
+    const cheap = C.models.find((m) => m.name === M.cheap_model), tok = M.tokens_per_month;
+    $("hero-lede").innerHTML = `<span class="you">Say your app sends ${mil(tok)} tokens a month.</span> The top General model, ${M.top_model}, would bill you <b>${mb(M.top_bill)}</b>. ${M.cheap_model} reaches ${Math.round(M.share_of_top_score * 100)}% of its score for <b>${mb(M.cheap_bill)}</b>. Scroll to see whether that gap holds across ${cov.n_models} models, then test it on your own task and budget.`;
+    const g = T.general;
+    $("def-tiers").innerHTML = `<b>What a General score means:</b> ${g.best_score} is the best in this snapshot (${g.top_model}). ${g.threshold} is 80% of that, the default “good enough” line; ${g.n_pass} paid models clear it. ${H.old.name}, the best paid model of 2024, scores ${H.old.score}.`;
+    $("m-n").textContent = cov.n_models;
+    if (cheap) {
+      const b = C.bill(cheap, tok);
+      $("m-worked").innerHTML = `<span class="k">Worked example</span>${cheap.name} at ${mil(tok)} tokens a month: ${mil(tok * 0.75)} input tokens × ${C.fmtUSD(cheap.pin)} per million = ${mb(b.inp)}, plus ${mil(tok * 0.25)} output tokens × ${C.fmtUSD(cheap.pout)} per million = ${mb(b.out)}. <b>Monthly bill: ${mb(b.total)}.</b>`;
+    }
+    $("m-thr").innerHTML = `<span class="k">At 80%</span>` + C.TASKS.map((t) => `${t.short}: ${T[t.key].best_score} × 0.8 = <b>${T[t.key].threshold}</b> (${T[t.key].n_pass} paid models pass)`).join("; ") + ".";
+    $("m-flag").innerHTML = `<span class="k">Worked example</span>${H.old.name} was the best paid General model of 2024: score ${H.old.score} at ${C.fmtUSD(H.old.price)} per million tokens. ${H.new.name} (2026) scores ${H.new.score} at ${C.fmtUSD(H.new.price)}. ${C.fmtUSD(H.old.price)} ÷ ${C.fmtUSD(H.new.price)} ≈ <b>${H.ratio}× cheaper</b>.`;
+    $("m-left").textContent = `${cov.n_no_price} of ${cov.n_models} models have no price (mostly open-weight, lower scoring), so they never appear on a price axis or in a bill. ${cov.n_free} models are free ($0) and appear in their own strip, outside every price ratio. ${cov.n_no_year} have no release year and drop out of the time views. Not every model has every score: ${cov.n_general_paid} paid models have a General score, ${cov.n_coding_paid} Coding and ${cov.n_math_paid} Math. Each chart's caption repeats what it leaves out.`;
+  })();
   $("msg-cov").textContent = `Based on ${cov.n_general_paid} paid models with a general score (${cov.n_coding_paid} for coding, ${cov.n_math_paid} for math). ${cov.n_no_price} of ${cov.n_models} models have no price and ${cov.n_free} are free; neither group is counted in price ratios. Score = the Artificial Analysis Intelligence Index v4.0 (General), Coding Index or Math Index; higher is better. ${C.defs(["bill", "snap"])} Only 6 models score above 50, so the top end is thin. Prices are API prices at collection time; reasoning models often use more tokens, so real bills can be higher.`;
 })();
 
@@ -300,7 +319,7 @@
       this.setAttribute('opacity',lerp(a ? a.opacity : 0,b ? b.opacity : 0,t));
     });
     status.textContent = index===0 ? `${layouts[0].size} paid models with a score and a 2024–2026 release year · color = year`
-      : index===1 ? `${layouts[1].size} paid models regrouped by score · blue = open weights · orange = proprietary`
+      : index===1 ? `${layouts[1].size} paid models regrouped by score · blue = open weights · red = proprietary`
       : 'The General comparison: the top model and cheapest good-enough model become bill endpoints. Other tasks remain below.';
   }
   function tick(time) {

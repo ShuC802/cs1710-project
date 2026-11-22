@@ -3,10 +3,12 @@
 <title>The Evolution of LLM Value</title>
 <meta name="description" content="Language models that match 2024's best now cost up to 273 times less. An interactive data story built on 453 models, with API prices and Artificial Analysis scores from 2026-03-31.">
 <meta property="og:title" content="The Evolution of LLM Value"><meta property="og:description" content="Near-top language-model scores can cost a fraction of the top price. Explore it for your own task, budget or model.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f1eadc'/%3E%3Cpath d='M5 7h5v14h6v-9h5v9h6' fill='none' stroke='%23b9381f' stroke-width='3'/%3E%3Ccircle cx='24' cy='25' r='3' fill='%23221d17'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23181A1F'/%3E%3Cpath d='M5 7h5v14h6v-9h5v9h6' fill='none' stroke='%23F7B956' stroke-width='3'/%3E%3Ccircle cx='24' cy='25' r='3' fill='%23CFCABF'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <style>/*CSS*/
 html { scroll-behavior: smooth; scroll-padding-top: 60px; }
-.hero { min-height: calc(100vh - 52px); box-sizing: border-box; display: flex; flex-direction: column; }
+.hero { min-height: max(calc(100vh - 52px), 820px); box-sizing: border-box; display: flex; flex-direction: column; }
 section.story { padding: 120px 0 40px; }
 /* split: the words stay pinned on the left while the evidence scrolls past on the right */
 .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 56px; align-items: start; }
@@ -38,8 +40,7 @@ nav.top a { text-decoration: none; color: var(--text-secondary); }
 nav.top a:hover { color: var(--emph); }
 /* Hero: a poster drawn from the data (story.js heroBg). Its own paper palette, light and dark. */
 .hero { --paper: var(--surface-0); --ink: var(--text-primary); --ink-2: var(--text-secondary); --ink-3: var(--text-muted); --h-open: var(--open); --h-prop: var(--prop); --verm: var(--emph); --blend: multiply; }
-@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .hero { --blend: screen; } }
-:root[data-theme="dark"] .hero { --blend: screen; }
+.hero { --blend: screen; }
 body { overflow-x: clip; }
 .hero { position: relative; isolation: isolate; overflow: hidden; margin-inline: calc(50% - 50vw); padding: 56px max(16px, calc(50vw - 604px)) 28px;
   justify-content: space-between !important; background: var(--paper); color: var(--ink); font-family: var(--serif); }
@@ -114,9 +115,121 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
 .points li b.tag { display: inline-block; margin: 0 0 4px; padding: 0; border: 0; }
 .linkbtn { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; }
 #c-model { font: 14px var(--sans); padding: 5px 8px; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); border-radius: 3px; width: 100%; }
+/* Pudding-style additions: a verdict tag on each takeaway, a plain-language score scale, a methods Q&A */
+.evidence-take:not(:empty)::before { content: "Bottom line. "; font-style: normal; font-weight: 600; color: var(--emph); }
+.hero-lede b { color: var(--ink); font-weight: 600; }
+.hero-lede .you { font-style: italic; color: var(--ink); }
+.methods .qa { max-width: 820px; border-top: 1px solid var(--text-primary); margin-top: 18px; }
+.methods details { border-bottom: 1px solid var(--border); padding: 0; }
+.methods summary { list-style: none; cursor: pointer; padding: 16px 32px 16px 0; position: relative; font-size: 20px; line-height: 1.3; color: var(--text-primary); }
+.methods summary::-webkit-details-marker { display: none; }
+.methods summary::after { content: "+"; position: absolute; right: 4px; top: 12px; font-size: 26px; color: var(--emph); transition: transform .25s; }
+.methods details[open] summary::after { transform: rotate(45deg); }
+.methods summary:hover { color: var(--emph); }
+.methods details > p, .methods details > ul { font-size: 16px; line-height: 1.6; color: var(--text-secondary); margin: 0 0 14px; max-width: 720px; }
+.methods details li { margin: 4px 0; }
+.methods .worked { background: var(--surface-1); border-left: 3px solid var(--emph); padding: 10px 14px; font-size: 15px !important; }
+.methods .worked b { color: var(--text-primary); }
+.methods .worked .k { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--emph); margin-bottom: 4px; }
+footer { margin-top: 40px; }
+/* ---------- Pudding skin ----------
+   Modeled on The Pudding's "The Pour-igin of Species" (pudding.cool/2025/04/wine-animals), read from its CSS:
+   a huge condensed uppercase title (Manuka there, Anton here), sans bold uppercase 12px labels in dark tan,
+   serif 18px/1.65 story text, step cards on #181a1f with a 1px border, 3px radius and a -4px 4px 10px shadow,
+   gold (#F7B956) for instructions and selected items, outlined in a 3px gold box. */
+body { font: 16px/1.55 var(--serif); }
+nav.top { background: color-mix(in srgb, var(--surface-0) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--border); font-family: var(--sans); font-size: 14px; }
+nav.top b { font-family: var(--display); font-size: 18px; letter-spacing: .04em; color: var(--text-primary); }
+nav.top a { color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 12px; letter-spacing: .08em; }
+nav.top a:hover, nav.top a[aria-current] { color: var(--emph); text-decoration: none; }
+#progress { background: var(--emph); height: 3px; }
+
+.hero-kicker { font: 700 12px/1.4 var(--sans); letter-spacing: .12em; color: var(--text-muted); }
+.hero h1 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(46px, 5.6vw, 88px); line-height: .92; letter-spacing: .005em; max-width: 12em; color: var(--text-primary);
+  text-shadow: 0 0 18px var(--surface-0); }
+.hero-head { position: relative; z-index: 1; }
+.hero h1 em { font-style: normal; color: var(--emph); }
+.hero-num .n { font-family: var(--display); font-size: clamp(96px, 12.5vw, 200px); line-height: .8; letter-spacing: 0; color: var(--emph); }
+.hero-num .d { font: 15px/1.5 var(--sans); color: var(--text-muted); font-style: normal; }
+.hero-num .d b { color: var(--text-primary); }
+.hero-lede { font-size: 18px; line-height: 1.65; color: var(--text-secondary); }
+.hero-lede .you { font-style: normal; font-weight: 600; color: var(--text-primary); }
+.hero-scroll { font: 700 16px var(--sans); color: var(--emph); text-decoration: none; display: inline-block; padding: 1rem 0; }
+.hero-scroll:hover { color: var(--text-primary); }
+.hero-cap { font: 12.5px/1.5 var(--sans); font-style: normal; color: var(--text-muted); }
+#hero-bg text { font-family: var(--sans); }
+#hero-bg .h-note .k { font-weight: 700; fill: var(--emph); }
+#hero-bg .h-note circle { stroke: var(--emph); }
+#hero-bg .h-probe circle { fill: var(--emph); }
+#hero-bg .h-strokes line { opacity: .38; }
+
+/* gold outlined spans for the models being compared (wine-animals .selected-animal-span) */
+#hook-line b, .hero-lede b { font-family: var(--sans); font-weight: 700; color: var(--text-primary); padding: 0 .3rem; border: 2px solid var(--emph); border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+.step, .point, p.step { font: 700 12px/1.4 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--emph); }
+section.story > h2, .split > .txt > h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(40px, 5vw, 76px); line-height: .92; letter-spacing: .005em; color: var(--text-primary); max-width: 16em; margin: 6px 0 18px; }
+.big { font-size: 18px; line-height: 1.65; color: var(--text-secondary); }
+.big b { color: var(--text-primary); }
+.card { background: var(--surface-1); border-color: var(--border); }
+.card h2 { font: 600 19px/1.3 var(--sans); color: var(--text-primary); }
+.hint { font: 14px/1.5 var(--sans); font-style: normal; color: var(--text-muted); }
+.coverage { font-family: var(--sans); font-style: normal; color: var(--text-muted); }
+.explain { font-family: var(--sans); font-size: 13.5px; border-left-color: var(--emph); }
+.legend { font-family: var(--sans); color: var(--text-muted); }
+.controls { font-family: var(--sans); }
+.controls .lab { font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.controls .lab b { color: var(--emph); font-size: 14px; }
+.controls input[type=range] { accent-color: var(--emph); }
+.seg { border-color: var(--border); }
+.seg button { font-weight: 600; color: var(--text-secondary); border-right-color: var(--border); }
+.seg button[aria-pressed=true] { background: var(--emph); color: #181A1F; }
+
+/* charts: wine-animals tick and label style */
+svg text { font-family: var(--sans); font-size: 12px; fill: var(--text-muted); }
+svg .title-lab { font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; fill: var(--text-muted); }
+svg .axis path, svg .axis line { stroke: var(--border); }
+.dot { stroke: var(--surface-0); }
+#tip { background: var(--surface-0); border-color: var(--border); }
+
+/* scroll steps become floating story cards */
+.hook-beat, .evidence-step { background: var(--surface-0); border: 1px solid var(--border); border-radius: 3px; box-shadow: -4px 4px 10px #11111180; padding: 2rem !important; }
+.hook-beat h3, .evidence-step h3 { font: 600 clamp(24px, 2.4vw, 32px)/1.15 var(--serif) !important; letter-spacing: -.01em !important; color: var(--text-primary); margin: 8px 0 16px !important; }
+.hook-beat .big, .evidence-step > p:not(.step) { font-size: 18px; line-height: 1.65; color: var(--text-secondary); }
+.hook-cue { font: 700 14px var(--sans); font-style: normal; color: var(--emph); padding-top: .5rem; }
+@media (min-width: 981px) {
+  #hook.hook-story .hook-beat, #insights.scroll-story .evidence-step { min-height: 0 !important; margin: 0 0 58vh; justify-content: flex-start; }
+  #hook.hook-story .hook-beat:first-of-type { margin-top: 12vh; }
+  #insights.scroll-story .evidence-step:first-of-type { margin-top: 8vh; }
+  #hook.hook-story .hook-beat.is-current, #insights.scroll-story .evidence-step.is-current { border-color: var(--emph); }
+}
+.evidence-take { border-top: 1px solid var(--border); padding-top: 14px; }
+.draft-index { border-top-color: var(--border); }
+.draft-index a { font-family: var(--sans); font-weight: 600; }
+.draft-index a span, .fig-n { font-family: var(--display); font-style: normal; color: var(--emph); }
+
+/* big numbers */
+.stat { border-top: 1px solid var(--border); }
+.stat .n { font-family: var(--display); font-weight: 400; color: var(--emph); letter-spacing: 0; }
+.stat .d { font: 14px/1.5 var(--sans); font-style: normal; color: var(--text-muted); }
+.points li { background: var(--surface-1); border-color: var(--border); border-radius: 3px; font-family: var(--sans); font-size: 15px; color: var(--text-secondary); }
+.points li b { color: var(--text-primary); }
+.tag { font-weight: 700; border-color: var(--emph); color: var(--emph); }
+.points li b.tag { color: var(--emph); }
+
+.tabs { border-bottom-color: var(--border); }
+.tabs button { font-family: var(--sans); }
+.tabs button[aria-selected=true] { border-bottom: 3px solid var(--emph); }
+.defsbox { font-family: var(--sans); }
+.methods summary { font: 600 19px/1.3 var(--sans); }
+.methods .worked { background: var(--surface-1); border-left-color: var(--emph); }
+.methods .worked .k { font-weight: 700; }
+.split > .txt > h2 { font-size: clamp(34px, 3.5vw, 54px) !important; line-height: .95; }
+footer { font-family: var(--sans); font-style: normal; border-top-color: var(--border); }
+footer a, .methods a { color: var(--emph); }
+.story-carry-caption { font-family: var(--sans); font-style: normal; background: var(--surface-1); box-shadow: -4px 4px 10px #11111180; }
 </style></head>
 <body><main>
-<nav class="top"><b>The Evolution of LLM Value</b><a href="#hook">1 Hook</a><a href="#insights">2 Rising insights</a><a href="#message">3 Main message</a><a href="#explore">4 Explore</a><a href="#about">About the data</a><span id="progress" aria-hidden="true"></span></nav>
+<nav class="top"><b>The Evolution of LLM Value</b><a href="#hook">1 Hook</a><a href="#insights">2 Rising insights</a><a href="#message">3 Main message</a><a href="#explore">4 Explore</a><a href="#about">Methods &amp; notes</a><span id="progress" aria-hidden="true"></span></nav>
 
 <header class="hero" id="hero">
   <svg id="hero-bg" aria-hidden="true"></svg>
@@ -129,7 +242,7 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
   </div>
   <div class="hero-foot">
     <div>
-      <p class="hero-lede">We compare language models by benchmark score and API price. Scroll to see how far the drop goes across the whole market, what it means for a monthly bill, and then test it on your own task and budget.</p>
+      <p class="hero-lede" id="hero-lede">We compare language models by benchmark score and API price. Scroll to see how far the drop goes across the whole market, what it means for a monthly bill, and then test it on your own task and budget.</p>
       <a class="hero-scroll" href="#hook">Begin with one comparison ↓</a>
     </div>
     <p class="hero-cap" id="hero-cap"></p>
@@ -141,6 +254,7 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
     <ul>
       <li><b>Score:</b> the Artificial Analysis Intelligence Index v4.0 (General, a composite of 10 evaluations on a 0–100 scale), Coding Index and Math Index, as reported in the dataset. Higher is better. Each task has its own scale; the best scores in this snapshot are <span id="def-best"></span>.</li>
       <li><b>Price and monthly bill:</b> price is the API price per 1M tokens. A monthly bill is tokens per month × price, at 75% input and 25% output. Light, medium and heavy use are 10M, 100M and 1B tokens a month.</li>
+      <li id="def-tiers"></li>
       <li><b>Time:</b> release year only, because the data has no exact dates. All prices and scores are from the 2026-03-31 snapshot.</li>
     </ul>
   </div>
@@ -165,14 +279,14 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
   <div class="hook-beat" data-hook-beat="1">
     <p class="step">Pull back to the market</p>
     <h3>Where do those models sit among the rest?</h3>
-    <p class="big">The comparison dots now move to their places among all scored, priced models. Price runs left to right; capability runs bottom to top. Blue means open weights, orange means proprietary.</p>
+    <p class="big">The comparison dots now move to their places among all scored, priced models. Price runs left to right; capability runs bottom to top. Blue means open weights, red means proprietary.</p>
     <p class="big">The ring keeps the selected year’s best model in view. Its cheaper later matches stay highlighted, so the original comparison remains visible inside the larger market.</p>
     <p class="hook-cue">Next: test whether this price gap holds across the market ↓</p>
   </div>
  </div>
  <div class="vis">
   <div class="layoutB">
-    <section class="card"><h2 id="h-flag-title"></h2><p class="hint" id="h-flag-hint"></p><div id="h-flags"></div><div class="legend"><span><i class="blk"></i>best model of that year</span><span><i class="hol" style="border-color:var(--open)"></i><i class="hol" style="border-color:var(--prop)"></i>cheapest later model that matches (blue = open weights, orange = proprietary)</span></div><p class="coverage">Best model = highest-scoring paid model released that year. Match = released later, cheaper, and scoring at least the chosen share of its score. Free models are counted, not priced. 2023 is left out (7 models).</p></section>
+    <section class="card"><h2 id="h-flag-title"></h2><p class="hint" id="h-flag-hint"></p><div id="h-flags"></div><div class="legend"><span><i class="blk"></i>best model of that year</span><span><i class="hol" style="border-color:var(--open)"></i><i class="hol" style="border-color:var(--prop)"></i>cheapest later model that matches (blue = open weights, red = proprietary)</span></div><p class="coverage">Best model = highest-scoring paid model released that year. Match = released later, cheaper, and scoring at least the chosen share of its score. Free models are counted, not priced. 2023 is left out (7 models).</p></section>
     <section class="card"><h2 id="h-sc-title"></h2><p class="hint" id="h-sc-hint"></p><div id="h-sc"></div>
       <div class="legend"><span><i style="background:var(--open)"></i>open weights</span><span><i style="background:var(--prop)"></i>proprietary</span><span><i class="ringi"></i>best model of the selected year</span><span>shaded box = later models that are cheaper and score at least the chosen share of the best model's score</span><span>left strip = free models</span></div>
       <p class="coverage" id="h-cov"></p>
@@ -295,10 +409,36 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
   <ul class="points" id="take-points" style="max-width:900px"></ul>
 </section>
 
-<footer id="about">
-  <p><b>Authors.</b> Shu Chen and Kuanhao Xia, Harvard, Fall 2026. Code: <a href="https://github.com/shuc802/cs1710-project">github.com/shuc802/cs1710-project</a>.</p>
-  <p><b>Data.</b> LLM Price-Performance Tracker (Kaggle), 453 model endpoints, scrape of 2026-03-31. Scores are the Artificial Analysis indexes in the dataset (columns aa_intelligence_index, aa_coding_index, aa_math_index); all 453 endpoints come from the Artificial Analysis API. The tracker reports only a release year, so time views group models by release year. 138 models have no price and 161 have no year; each view says what it leaves out. Nothing is imputed. Cleaning steps: <code>dashboards/data/cleaning_log.txt</code>.</p>
-  <p><b>Prices</b> are API prices from the 2026-03-31 snapshot and may have changed since. Reasoning models often emit more tokens, so real bills can run higher.</p>
+<section class="story methods" id="about">
+  <p class="step">Methods &amp; notes</p>
+  <h2>How we got these numbers</h2>
+  <p class="big">Every number on this page comes from one file and one set of rules. Open a question to see the rule, a worked example, and what it leaves out.</p>
+  <div class="qa">
+    <details open><summary>Where does the data come from?</summary>
+      <p>The LLM Price-Performance Tracker on Kaggle: <span id="m-n"></span> model endpoints scraped on 2026-03-31, all from the Artificial Analysis API. Scores are the Artificial Analysis indexes in the dataset (columns <code>aa_intelligence_index</code>, <code>aa_coding_index</code>, <code>aa_math_index</code>). Prices are API prices on that day and may have changed since.</p></details>
+    <details><summary>How is a monthly bill calculated?</summary>
+      <p>Tokens per month × the model's API prices, with 75% of tokens billed at the input price and 25% at the output price (the dataset's blended price uses the same 3:1 split). Light, medium and heavy use are 10M, 100M and 1B tokens a month.</p>
+      <p class="worked" id="m-worked"></p></details>
+    <details><summary>What counts as “good enough”?</summary>
+      <p>A model is good enough when its score is at least X% of the best score in that task (default 80%). Each task has its own scale, so the threshold is set per task.</p>
+      <p class="worked" id="m-thr"></p></details>
+    <details><summary>How is the “best model of a year” chosen?</summary>
+      <p>The highest-scoring <i>paid</i> model released that year (2024, 2025, 2026). A match is a model released later that is cheaper and scores at least the chosen share of that score. Free ($0) models are counted separately and never used in an “× cheaper” ratio, because a $0 list price makes any ratio infinite. 2023 is left out: it has only 7 models.</p>
+      <p class="worked" id="m-flag"></p></details>
+    <details><summary>What does each view leave out?</summary>
+      <p id="m-left"></p></details>
+    <details><summary>Which steps were our own choices?</summary>
+      <ul>
+        <li>The 80% default for “good enough”. Every view has a slider so you can pick your own.</li>
+        <li>The 3:1 input-to-output split. Chat-style use is close to it; long generations or reasoning models emit more output, so their real bills run higher.</li>
+        <li>Grouping by release year, because the data has no exact release dates.</li>
+        <li>Not imputing anything: a missing price or score stays missing, and the model drops out of views that need it. Cleaning steps: <code>dashboards/data/cleaning_log.txt</code>.</li>
+      </ul></details>
+  </div>
+</section>
+
+<footer>
+  <p><b>Authors.</b> Shu Chen and Kuanhao Xia, Harvard, Fall 2026. Code: <a href="https://github.com/shuc802/cs1710-project">github.com/shuc802/cs1710-project</a>. Story structure and the methods Q&amp;A are inspired by data essays at <a href="https://pudding.cool/">The Pudding</a>.</p>
 </footer>
 </main>
 <script>/*D3*/</script>
