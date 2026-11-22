@@ -183,6 +183,11 @@
     const bill = `At 100M tokens a month the cheapest good-enough model costs <b>${pc(T.general.price_ratio)}</b> of the top model's bill in General, <b>${pc(T.coding.price_ratio)}</b> in Coding and <b>${pc(T.math.price_ratio)}</b> in Math. The share is the same at every usage level; the dollar gap grows with usage.`;
     $("msg-points").innerHTML = [["A · Over time", time], ["B · Score and price", score], ["C · Monthly bill", bill]].map(([t, x]) => `<li><b class="tag">${t}</b> ${x}</li>`).join("");
   })();
+  $("take-points").innerHTML = [
+    ["One pair", `${H.old.name}, the best paid model of 2024 (score ${H.old.score}), costs ${usd(H.old.price)} per million tokens. ${H.new.name} scores ${H.new.score} for ${usd(H.new.price)}: <b>${H.ratio}×</b> less.`],
+    ["The market", `Reaching 80% of the best General score costs <b>${Math.round(T.general.price_ratio * 100)}%</b> of the top model's bill (${usd(T.general.cheapest_price * 100)} against ${usd(T.general.top_price * 100)} a month at 100M tokens); in Coding ${Math.round(T.coding.price_ratio * 100)}%, in Math ${(T.math.price_ratio * 100).toFixed(1)}%.`],
+    ["Your case", `Explore applies the same check to your own task, budget or model. All numbers are one snapshot, 2026-03-31, not a forecast.`],
+  ].map(([t, x]) => `<li><b class="tag">${t}</b> ${x}</li>`).join("");
   const cards = [
     [`${H.ratio}×`, `${H.old.name} (best paid model of 2024, score ${H.old.score}) vs ${H.new.name} (score ${H.new.score})`],
     [`${Math.round(T.general.share_of_top_score * 100)}%`, `of the top general score, from ${T.general.cheapest_model}, at ${Math.round(T.general.price_ratio * 100)}% of the price`],

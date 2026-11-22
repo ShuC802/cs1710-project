@@ -105,12 +105,13 @@
       $("card-" + t.key).classList.toggle("active", t.key === S.active);
       const thr = C.thr(t.key, S.pct);
       const pass = C.plottable(t.key).filter((m) => m[t.key] >= thr).length;
-      $("hint-" + t.key).textContent = `${pass} models clear ≥ ${thr.toFixed(1)}` + (S.brush && S.brush.task === t.key ? ` · brushed ${S.brush.ids.size}` : "");
+      const nfree = C.plottable(t.key).filter((m) => m.free && m[t.key] >= thr).length;
+      $("hint-" + t.key).textContent = `${pass} models clear ≥ ${thr.toFixed(1)}` + (nfree ? ` (${nfree} free)` : "") + (S.brush && S.brush.task === t.key ? ` · brushed ${S.brush.ids.size}` : "");
     });
     taskSeg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === S.active));
     $("bill-title").textContent = `② Monthly bill · ${C.usageOf(S.usage).label.toLowerCase()} use (${C.fmtTok(tok())} tokens)`;
     $("flag-title").textContent = `③ Best model of each year vs. cheaper later models that match · ${C.taskOf(S.active).short}`;
-    $("flag-hint").textContent = S.flagYear ? `Linked: in the ${C.taskOf(S.active).short} scatter ① the best model of ${S.flagYear} is ringed. Models inside the shaded box are cheaper and match it; the rest fade. Click the column again to clear.` : "Click a column to see, in scatter ①, that year's best model and the cheaper later models that match it.";
+    $("flag-hint").textContent = S.flagYear ? `Linked: in the ${C.taskOf(S.active).short} scatter ① the best model of ${S.flagYear} is ringed. Models inside the shaded box are cheaper and match it (score ≥ ${S.pct}% of it; free models included); the rest fade. Click the column again to clear.` : `Click a column to see, in scatter ①, that year's best model and the cheaper later models that match it (score ≥ ${S.pct}% of it; free models included, so ratios can be larger than in the Hook).`;
     flags.update({ task: S.active, pct: S.pct, selectedYear: S.flagYear });
     renderLinked();
   }

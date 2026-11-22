@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Evolution of LLM Value</title>
+<meta name="description" content="Language models that match 2024's best now cost up to 273 times less. An interactive data story built on 453 models, with API prices and Artificial Analysis scores from 2026-03-31.">
+<meta property="og:title" content="The Evolution of LLM Value"><meta property="og:description" content="Near-top language-model scores can cost a fraction of the top price. Explore it for your own task, budget or model.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f1eadc'/%3E%3Cpath d='M5 7h5v14h6v-9h5v9h6' fill='none' stroke='%23b9381f' stroke-width='3'/%3E%3Ccircle cx='24' cy='25' r='3' fill='%23221d17'/%3E%3C/svg%3E">
 <style>:root {
   color-scheme: light;
   /* paper palette, shared with the hero poster */
@@ -405,7 +408,7 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
 </section>
 
 <section class="story" id="explore">
-  <p class="step">4 · Solution</p>
+  <p class="step">4 · Explore</p>
   <h2>Test it on your own task and budget</h2>
   <p class="big">The three views above hold for the whole market. Here you apply them to your own case: for my task, how good does a model need to be, which cheaper models are good enough, and what will each cost me per month? <b>Explore by performance</b> (Design A) starts from price-versus-score plots. <b>Explore by budget</b> (Design B) starts from your requirements. <b>Explore by model</b> (Design C) starts from one model you already use. All three use the same definitions as above.</p>
   <div class="tabs" role="tablist">
@@ -509,7 +512,13 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
 </div>
 </section>
 
+<section class="story" id="takeaways" style="min-height:0;padding-bottom:8px">
+  <p class="step">Takeaways</p>
+  <ul class="points" id="take-points" style="max-width:900px"></ul>
+</section>
+
 <footer id="about">
+  <p><b>Authors.</b> Shu Chen and Kuanhao Xia, Harvard, Fall 2026. Code: <a href="https://github.com/shuc802/cs1710-project">github.com/shuc802/cs1710-project</a>.</p>
   <p><b>Data.</b> LLM Price-Performance Tracker (Kaggle), 453 model endpoints, scrape of 2026-03-31. Scores are the Artificial Analysis indexes in the dataset (columns aa_intelligence_index, aa_coding_index, aa_math_index); all 453 endpoints come from the Artificial Analysis API. The tracker reports only a release year, so time views group models by release year. 138 models have no price and 161 have no year; each view says what it leaves out. Nothing is imputed. Cleaning steps: <code>dashboards/data/cleaning_log.txt</code>.</p>
   <p><b>Prices</b> are API prices from the 2026-03-31 snapshot and may have changed since. Reasoning models often emit more tokens, so real bills can run higher.</p>
 </footer>
@@ -1100,12 +1109,13 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
       $("card-" + t.key).classList.toggle("active", t.key === S.active);
       const thr = C.thr(t.key, S.pct);
       const pass = C.plottable(t.key).filter((m) => m[t.key] >= thr).length;
-      $("hint-" + t.key).textContent = `${pass} models clear ≥ ${thr.toFixed(1)}` + (S.brush && S.brush.task === t.key ? ` · brushed ${S.brush.ids.size}` : "");
+      const nfree = C.plottable(t.key).filter((m) => m.free && m[t.key] >= thr).length;
+      $("hint-" + t.key).textContent = `${pass} models clear ≥ ${thr.toFixed(1)}` + (nfree ? ` (${nfree} free)` : "") + (S.brush && S.brush.task === t.key ? ` · brushed ${S.brush.ids.size}` : "");
     });
     taskSeg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === S.active));
     $("bill-title").textContent = `② Monthly bill · ${C.usageOf(S.usage).label.toLowerCase()} use (${C.fmtTok(tok())} tokens)`;
     $("flag-title").textContent = `③ Best model of each year vs. cheaper later models that match · ${C.taskOf(S.active).short}`;
-    $("flag-hint").textContent = S.flagYear ? `Linked: in the ${C.taskOf(S.active).short} scatter ① the best model of ${S.flagYear} is ringed. Models inside the shaded box are cheaper and match it; the rest fade. Click the column again to clear.` : "Click a column to see, in scatter ①, that year's best model and the cheaper later models that match it.";
+    $("flag-hint").textContent = S.flagYear ? `Linked: in the ${C.taskOf(S.active).short} scatter ① the best model of ${S.flagYear} is ringed. Models inside the shaded box are cheaper and match it (score ≥ ${S.pct}% of it; free models included); the rest fade. Click the column again to clear.` : `Click a column to see, in scatter ①, that year's best model and the cheaper later models that match it (score ≥ ${S.pct}% of it; free models included, so ratios can be larger than in the Hook).`;
     flags.update({ task: S.active, pct: S.pct, selectedYear: S.flagYear });
     renderLinked();
   }
@@ -1508,6 +1518,11 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
     const bill = `At 100M tokens a month the cheapest good-enough model costs <b>${pc(T.general.price_ratio)}</b> of the top model's bill in General, <b>${pc(T.coding.price_ratio)}</b> in Coding and <b>${pc(T.math.price_ratio)}</b> in Math. The share is the same at every usage level; the dollar gap grows with usage.`;
     $("msg-points").innerHTML = [["A · Over time", time], ["B · Score and price", score], ["C · Monthly bill", bill]].map(([t, x]) => `<li><b class="tag">${t}</b> ${x}</li>`).join("");
   })();
+  $("take-points").innerHTML = [
+    ["One pair", `${H.old.name}, the best paid model of 2024 (score ${H.old.score}), costs ${usd(H.old.price)} per million tokens. ${H.new.name} scores ${H.new.score} for ${usd(H.new.price)}: <b>${H.ratio}×</b> less.`],
+    ["The market", `Reaching 80% of the best General score costs <b>${Math.round(T.general.price_ratio * 100)}%</b> of the top model's bill (${usd(T.general.cheapest_price * 100)} against ${usd(T.general.top_price * 100)} a month at 100M tokens); in Coding ${Math.round(T.coding.price_ratio * 100)}%, in Math ${(T.math.price_ratio * 100).toFixed(1)}%.`],
+    ["Your case", `Explore applies the same check to your own task, budget or model. All numbers are one snapshot, 2026-03-31, not a forecast.`],
+  ].map(([t, x]) => `<li><b class="tag">${t}</b> ${x}</li>`).join("");
   const cards = [
     [`${H.ratio}×`, `${H.old.name} (best paid model of 2024, score ${H.old.score}) vs ${H.new.name} (score ${H.new.score})`],
     [`${Math.round(T.general.share_of_top_score * 100)}%`, `of the top general score, from ${T.general.cheapest_model}, at ${Math.round(T.general.price_ratio * 100)}% of the price`],

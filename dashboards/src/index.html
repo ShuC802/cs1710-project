@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Evolution of LLM Value</title>
+<meta name="description" content="Language models that match 2024's best now cost up to 273 times less. An interactive data story built on 453 models, with API prices and Artificial Analysis scores from 2026-03-31.">
+<meta property="og:title" content="The Evolution of LLM Value"><meta property="og:description" content="Near-top language-model scores can cost a fraction of the top price. Explore it for your own task, budget or model.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f1eadc'/%3E%3Cpath d='M5 7h5v14h6v-9h5v9h6' fill='none' stroke='%23b9381f' stroke-width='3'/%3E%3Ccircle cx='24' cy='25' r='3' fill='%23221d17'/%3E%3C/svg%3E">
 <style>/*CSS*/
 html { scroll-behavior: smooth; scroll-padding-top: 60px; }
 .hero { min-height: calc(100vh - 52px); box-sizing: border-box; display: flex; flex-direction: column; }
@@ -243,7 +246,7 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
 </section>
 
 <section class="story" id="explore">
-  <p class="step">4 · Solution</p>
+  <p class="step">4 · Explore</p>
   <h2>Test it on your own task and budget</h2>
   <p class="big">The three views above hold for the whole market. Here you apply them to your own case: for my task, how good does a model need to be, which cheaper models are good enough, and what will each cost me per month? <b>Explore by performance</b> (Design A) starts from price-versus-score plots. <b>Explore by budget</b> (Design B) starts from your requirements. <b>Explore by model</b> (Design C) starts from one model you already use. All three use the same definitions as above.</p>
   <div class="tabs" role="tablist">
@@ -256,7 +259,13 @@ footer { margin-top: 80px; font-size: 14px; font-style: italic; color: var(--tex
   <div class="design" id="design-c" hidden>/*C*/</div>
 </section>
 
+<section class="story" id="takeaways" style="min-height:0;padding-bottom:8px">
+  <p class="step">Takeaways</p>
+  <ul class="points" id="take-points" style="max-width:900px"></ul>
+</section>
+
 <footer id="about">
+  <p><b>Authors.</b> Shu Chen and Kuanhao Xia, Harvard, Fall 2026. Code: <a href="https://github.com/shuc802/cs1710-project">github.com/shuc802/cs1710-project</a>.</p>
   <p><b>Data.</b> LLM Price-Performance Tracker (Kaggle), 453 model endpoints, scrape of 2026-03-31. Scores are the Artificial Analysis indexes in the dataset (columns aa_intelligence_index, aa_coding_index, aa_math_index); all 453 endpoints come from the Artificial Analysis API. The tracker reports only a release year, so time views group models by release year. 138 models have no price and 161 have no year; each view says what it leaves out. Nothing is imputed. Cleaning steps: <code>dashboards/data/cleaning_log.txt</code>.</p>
   <p><b>Prices</b> are API prices from the 2026-03-31 snapshot and may have changed since. Reasoning models often emit more tokens, so real bills can run higher.</p>
 </footer>
