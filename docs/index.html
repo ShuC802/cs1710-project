@@ -2317,7 +2317,8 @@ footer a, .methods a { color: var(--emph); }
   const clamp=v=>Math.max(0,Math.min(1,v)), mix=(a,b,t)=>a+(b-a)*t;
   const css=value=>value?.startsWith('var(') ? getComputedStyle(document.documentElement).getPropertyValue(value.slice(4,-1)).trim() : value;
   const general=C.models.filter(d=>d.general!=null && d.price>0);
-  const top=d3.least(general,d=>-d.general), cheap=d3.least(general.filter(d=>d.general>=C.thr('general',80)),d=>d.price);
+  const top=d3.least(general,(a,b)=>d3.descending(a.general,b.general)||d3.ascending(a.price,b.price)),  // same tie rule as the pipeline: highest score, then the cheaper model
+    cheap=d3.least(general.filter(d=>d.general>=C.thr('general',80)),d=>d.price);
   // Reuse the conclusion's existing comparison as the landing place for the bill dots.
   const summary=d3.select('#message-models').append('svg').attr('viewBox','0 0 640 172').attr('role','img');
   C.describe(summary,'General monthly bills at 100M tokens, 80% of best score: '+top.name+' '+C.fmtUSD(C.bill(top,1e8).total)+'; '+cheap.name+' '+C.fmtUSD(C.bill(cheap,1e8).total)+'.');
